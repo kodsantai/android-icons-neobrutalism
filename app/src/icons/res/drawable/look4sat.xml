@@ -1,8 +1,10 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="48dp" android:height="48dp" android:viewportWidth="192" android:viewportHeight="192">
-<path android:pathData="M59,23H145A36,36 0 0 1 181,59V145A36,36 0 0 1 145,181H59A36,36 0 0 1 23,145V59A36,36 0 0 1 59,23Z" android:fillColor="#111111"/>
-<path android:pathData="M47,15H133A32,32 0 0 1 165,47V133A32,32 0 0 1 133,165H47A32,32 0 0 1 15,133V47A32,32 0 0 1 47,15Z" android:fillColor="#A97BFF" android:strokeColor="#111111" android:strokeWidth="9"/>
-<group android:translateX="25.18" android:translateY="25.18" android:scaleX="0.677" android:scaleY="0.677">
-<path android:pathData="M136,26L125,29.5L117.5,36L113,44.5L112,56L115.5,66.5L121.5,73.5L131,78.5L141.5,79.5L152.5,76L159.5,70L164.5,61L165.5,49.5L162,39L156,32L146.5,27Z" android:fillColor="#FFFFFF"/>
-<path android:pathData="M22,73.5L116.2,32M63.5,83.5L108,53M108,53C108,70.1 121.9,84 139,84C156.1,84 170,70.1 170,53C170,35.9 156.1,22 139,22C121.9,22 108,35.9 108,53M56,170L126.5,81.4M125,164.5L161,74.8" android:strokeColor="#111111" android:strokeWidth="12" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+<path android:pathData="M22,22H181V181H22Z" android:fillColor="#111111"/>
+<path android:pathData="M15,15H165V165H15Z" android:fillColor="#A97BFF" android:strokeColor="#111111" android:strokeWidth="9"/>
+<group android:translateX="29.23" android:translateY="28.11" android:scaleX="0.638" android:scaleY="0.638">
+<path android:pathData="M16.5,75.9L22,73.5L116.2,32" android:strokeColor="#111111" android:strokeWidth="13.2"/>
+<path android:pathData="M58.6,86.9L63.5,83.5L108,53C108,70.1 121.9,84 139,84C156.1,84 170,70.1 170,53C170,35.9 156.1,22 139,22C121.9,22 108,35.9 108,53" android:strokeColor="#111111" android:strokeWidth="13.2"/>
+<path android:pathData="M52.3,174.7L56,170L126.5,81.4" android:strokeColor="#111111" android:strokeWidth="13.2"/>
+<path android:pathData="M122.8,170.1L125,164.5L161,74.8" android:strokeColor="#111111" android:strokeWidth="13.2"/>
 </group>
 </vector>

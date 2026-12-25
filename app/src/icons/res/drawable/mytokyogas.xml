@@ -1,9 +1,8 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="48dp" android:height="48dp" android:viewportWidth="192" android:viewportHeight="192">
-<path android:pathData="M59,23H145A36,36 0 0 1 181,59V145A36,36 0 0 1 145,181H59A36,36 0 0 1 23,145V59A36,36 0 0 1 59,23Z" android:fillColor="#111111"/>
-<path android:pathData="M47,15H133A32,32 0 0 1 165,47V133A32,32 0 0 1 133,165H47A32,32 0 0 1 15,133V47A32,32 0 0 1 47,15Z" android:fillColor="#FF8B3D" android:strokeColor="#111111" android:strokeWidth="9"/>
-<group android:translateX="22.59" android:translateY="22.59" android:scaleX="0.704" android:scaleY="0.704">
-<path android:pathData="M29,30.5L29.5,67L68,67.5L75,73L76,114L78,115.5L115,115L115.5,76L121,68.5L160.5,67.5L162.5,66L162.5,30.5L160.5,29L31,29Z" android:fillColor="#FFFFFF"/>
-<path android:pathData="M124.5,124.5L124.5,162L162,162L162,124.5Z" android:fillColor="#FFFFFF"/>
-<path android:pathData="M120,120L161,120A6,6 0 0 1 167,126L167,161A6,6 0 0 1 161,167L126,167A6,6 0 0 1 120,161ZM120,120L78,120A6,6 0 0 1 72,114L72,78A6,6 0 0 0 66,72L31,72A6,6 0 0 1 25,66L25,31A6,6 0 0 1 31,25L161,25A6,6 0 0 1 167,31L167,66A6,6 0 0 1 161,72L126,72A6,6 0 0 0 120,78Z" android:strokeColor="#111111" android:strokeWidth="12" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+<path android:pathData="M22,22H181V181H22Z" android:fillColor="#111111"/>
+<path android:pathData="M15,15H165V165H15Z" android:fillColor="#FFD02F" android:strokeColor="#111111" android:strokeWidth="9"/>
+<group android:translateX="25.58" android:translateY="25.58" android:scaleX="0.671" android:scaleY="0.671">
+<path android:pathData="M120,120L161,120L167,120L167,126L167,161L167,167L161,167L126,167L120,167L120,161L120,120Z" android:strokeColor="#111111" android:strokeWidth="12.6"/>
+<path android:pathData="M120,120L78,120L72,120L72,114L72,78L72,72L66,72L31,72L25,72L25,66L25,31L25,25L31,25L161,25L167,25L167,31L167,66L167,72L161,72L126,72L120,72L120,78L120,120Z" android:strokeColor="#111111" android:strokeWidth="12.6"/>
 </group>
 </vector>

@@ -1,9 +1,8 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="48dp" android:height="48dp" android:viewportWidth="192" android:viewportHeight="192">
-<path android:pathData="M59,23H145A36,36 0 0 1 181,59V145A36,36 0 0 1 145,181H59A36,36 0 0 1 23,145V59A36,36 0 0 1 59,23Z" android:fillColor="#111111"/>
-<path android:pathData="M47,15H133A32,32 0 0 1 165,47V133A32,32 0 0 1 133,165H47A32,32 0 0 1 15,133V47A32,32 0 0 1 47,15Z" android:fillColor="#E85BEA" android:strokeColor="#111111" android:strokeWidth="9"/>
-<group android:translateX="25.18" android:translateY="25.18" android:scaleX="0.677" android:scaleY="0.677">
-<path android:pathData="M164.5,27L158.5,26.5L143,29.5L129.5,34.5L118,41L105.5,51L82,77L44,79.5L28.5,106L28,110L30,110.5L57,101.5L90,135L81,161L81.5,163.5L85.5,163L110,149L113,144L114.5,109.5L132.5,94L150.5,73.5L157.5,61L162,49L165,33.5Z" android:fillColor="#FFFFFF"/>
-<path android:pathData="M136,61A5,5 0 0 1 131,66A5,5 0 0 1 126,61A5,5 0 0 1 131,56A5,5 0 0 1 136,61Z" android:strokeColor="#111111" android:strokeWidth="10" android:strokeLineCap="round" android:strokeLineJoin="round"/>
-<path android:pathData="M22,110L42,75L81,73C102,46 126,22 170,22M82,170L117,150L119,111C146,90 170,66 170,22M82,170L76,164L86,136L56,106L28,116L22,110" android:strokeColor="#111111" android:strokeWidth="12" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+<path android:pathData="M22,22H181V181H22Z" android:fillColor="#111111"/>
+<path android:pathData="M15,15H165V165H15Z" android:fillColor="#FF8B3D" android:strokeColor="#111111" android:strokeWidth="9"/>
+<group android:translateX="27.60" android:translateY="-1.20" android:scaleX="0.800" android:scaleY="0.800">
+<path android:pathData="M136,61A5,5 0 0 1 131,66A5,5 0 0 1 126,61A5,5 0 0 1 131,56A5,5 0 0 1 136,61Z" android:strokeColor="#111111" android:strokeWidth="8.9"/>
+<path android:pathData="M22,110L42,75L81,73L121.1,70.9L119,111L117,150L82,170L76,164L86,136L56,106L28,116L22,110Z" android:strokeColor="#111111" android:strokeWidth="10.6"/>
 </group>
 </vector>

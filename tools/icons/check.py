@@ -4,6 +4,7 @@ import re, subprocess, sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from build import KEYWORDS, OUT, ORDER, ROOT, rename, rows
+from style import INK, PALETTE
 
 MIN_APP_ICONS = 10_000
 MAX_OTHER = .35
@@ -46,6 +47,9 @@ def check(out=OUT, previous=None, min_icons=MIN_APP_ICONS, excluded=()):
     fail({i.get("drawable") for i in ET.parse(out / "res/xml/drawable.xml").getroot().iter("item")} != set(names), "drawable.xml does not match the catalog")
     for n, f in files.items():
         root = ET.parse(f).getroot()
+        colours = {e.get(A + k) for e in root.iter("path") for k in ("fillColor", "strokeColor")} - {None, INK}
+        fail(len(colours) != 1 or not colours <= set(PALETTE.values()), f"{n}: only black and one tile colour are allowed, found {sorted(colours)}")
+        fail(any(e.get(A + "strokeLineCap") == "round" or e.get(A + "strokeLineJoin") == "round" for e in root.iter("path")), f"{n}: rounded line")
         for e in root.iter():
             fail(e.tag not in ALLOWED, f"{n}: <{e.tag}> not allowed")
             if e.tag == "path":
