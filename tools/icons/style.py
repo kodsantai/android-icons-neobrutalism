@@ -1,14 +1,35 @@
-"""Palette and colour selection."""
+"""Tile colours."""
 import hashlib, json, math, re, unicodedata
 from pathlib import Path
 
 DATA = Path(__file__).parent / "data"
 INK = "#111111"
+WHITE = "#FFFFFF"        # for black and white brands
+MIN_CONTRAST = 3.9       # of the black drawing on the tile
 PALETTE = dict(
     yellow="#FFD02F", orange="#FF8B3D", red="#FF5A52", pink="#FF7BC0", magenta="#E85BEA", violet="#A97BFF",
     indigo="#7C8CFF", blue="#3FA2FF", cyan="#4FDDF0", teal="#1FD6A6", green="#54D65B", lime="#B8F02E")
-_WEIGHTED = (["yellow"] * 3 + ["pink"] * 3 + ["blue"] * 3 + ["orange", "violet", "teal", "red", "lime", "cyan", "green"] * 2
-             + ["indigo", "magenta"])
+# used when the colour of a brand is not known
+_CATEGORY = dict(
+    system="blue teal orange", google="blue green yellow red", samsung="blue indigo", social="pink blue violet", messaging="green blue teal",
+    media="red violet pink", photo="pink violet orange", games="violet red orange lime", finance="green blue teal", shopping="orange pink yellow",
+    food="orange red yellow", travel="blue teal cyan", health="teal pink green", education="blue yellow orange", productivity="blue yellow teal",
+    news="red blue orange", tools="blue orange teal", weather="cyan blue yellow", personalization="violet pink cyan", lifestyle="pink teal yellow",
+    other="yellow blue pink violet teal orange")
+_WORDS = {w: c for c, ws in dict(
+    red="red youtube tube fire hot emergency sos blood heartrate pdf cherry tomato strawberry record recorder rosso rouge rojo rot",
+    orange="orange calculator calc fox basketball pumpkin carrot crypto bitcoin honey sunset workout gym barcode",
+    yellow="yellow gold notes note notepad sun sunny taxi cab bee banana lemon light flashlight torch lamp files explorer star stars gelb",
+    lime="lime tennis",
+    green="green phone dialer call calls whatsapp sms plant plants garden tree forest leaf eco nature golf cricket football soccer battery money cash budget "
+          "islam muslim quran prayer map gps navigation frog android recycle verde vert grun spotify",
+    teal="teal mint clean cleaner vpn doctor medical clinic pharmacy hospital sleep",
+    cyan="cyan water ocean sea swim ice snow weather rain wetter meteo aqua clean",
+    blue="blue message messages chat browser cloud sky flight air airline airlines police bluetooth wifi internet web contacts blau bleu azul",
+    indigo="indigo night moon star astronomy stars",
+    violet="violet purple lila podcast podcasts magic dream",
+    pink="pink love dating beauty makeup nail wedding baby cake candy period music gallery photos rosa",
+).items() for w in ws.split()}
 
 
 def norm(s):
@@ -31,33 +52,85 @@ def _oklch(h):
     return .2104542553 * l + .793617785 * m - .0040720468 * s, math.hypot(a, bb), math.degrees(math.atan2(bb, a)) % 360
 
 
-_HUES = {k: _oklch(v)[2] for k, v in PALETTE.items()}
+def _luminance(h):
+    r, g, b = (int(h.lstrip("#")[i:i + 2], 16) / 255 for i in (0, 2, 4))
+    r, g, b = (x / 12.92 if x <= .04045 else ((x + .055) / 1.055) ** 2.4 for x in (r, g, b))
+    return .2126 * r + .7152 * g + .0722 * b
 
 
-def snap(h):
-    """Nearest palette colour by hue. None for black, white and grey brands."""
-    _, chroma, hue = _oklch(h)
-    if chroma < .045:
+def contrast(h):
+    """Contrast between a tile colour and the black drawing."""
+    return (_luminance(h) + .05) / (_luminance(INK) + .05)
+
+
+def _from_oklch(l, c, h):
+    a, b = c * math.cos(math.radians(h)), c * math.sin(math.radians(h))
+    x, y, z = ((l + .3963377774 * a + .2158037573 * b) ** 3, (l - .1055613458 * a - .0638541728 * b) ** 3, (l - .0894841775 * a - 1.291485548 * b) ** 3)
+    rgb = (4.0767416621 * x - 3.3077115913 * y + .2309699292 * z, -1.2684380046 * x + 2.6097574011 * y - .3413193965 * z,
+           -.0041960863 * x - .7034186147 * y + 1.707614701 * z)
+    if min(rgb) < -.001 or max(rgb) > 1.001:
         return None
-    return min(_HUES, key=lambda k: abs((_HUES[k] - hue + 180) % 360 - 180))
+    return "#" + "".join(f"{round(255 * (12.92 * v if v <= .0031308 else 1.055 * v ** (1 / 2.4) - .055)):02X}" for v in (min(1, max(0, v)) for v in rgb))
 
 
-_BRANDS = {}
-for _line in (DATA / "brand_tiles.txt").read_text("utf8").splitlines():
-    if ":" in _line and not _line.startswith("#"):
-        _c, _names = _line.split(":", 1)
-        assert _c in PALETTE, f"unknown colour in brand_tiles.txt: {_c}"
-        for _n in _names.split(", "):
-            _BRANDS[norm(_n)] = _c
-_HEX = {norm(k): v for k, v in json.loads((DATA / "simple_icons_hex.json").read_text("utf8")).items()}
+def readable(h):
+    """The brand colour itself, or a lighter tone of it when the black drawing would be hard to see. White for black, grey and white."""
+    h = "#" + h.lstrip("#").upper()
+    l, c, hue = _oklch(h)
+    if c < .045:
+        return h if .6 < l else WHITE
+    c = max(c, .1) if contrast(h) < MIN_CONTRAST else c
+    while contrast(h) < MIN_CONTRAST:
+        l += .01
+        k = c
+        while not (new := _from_oklch(l, k, hue)):
+            k -= .005
+        h = new
+    return h
 
 
-def tile_for(drawable, names):
+def _load():
+    """Brand name -> colour. The first source that knows a brand wins."""
+    res = {}
+    for line in (DATA / "brand_colours.txt").read_text("utf8").splitlines():
+        if line and not line.startswith("#"):
+            h, names = line.split(": ", 1)
+            for n in names.split(", "):
+                res.setdefault(norm(n), h)
+    icons = {norm(k): v for k, v in json.loads((DATA / "simple_icons_hex.json").read_text("utf8")).items()}
+    logos = json.loads((DATA / "logo_colours.json").read_text("utf8"))
+    for source in ({k: v for k, v in icons.items() if _oklch(v)[1] >= .045}, logos, icons):
+        for k, v in source.items():
+            res.setdefault(k, v)
+    return res
+
+
+BRANDS = _load()
+# first words and package parts that are ordinary words as well as brands
+_COMMON = set("""android apple simple smart super mobile games game music photo video camera clock notes world daily first google samsung
+microsoft open free online home your live play social media radio news weather health fitness calendar signal line element target shell
+wise bolt flow orange square stripe sonic delta total linear arc zoom slides docs draw plus beta tools studio design files matrix master
+digital magic easy fast quick true launcher keyboard browser wallpaper widget player manager editor scanner tracker reader maps
+pocket medium notion discover drive meet chat mail email phone contacts messages gallery clean secure safe private public
+icon icons network mini videodownloader just root circle mint black shadow bubble express neon rocket rush lens vector nebula recorder
+settings scan literal json crayon glass flat flower looker midi norwegian office messenger calculator bluetooth compass gmail edge aura metro
+phantom atomic filemanager chatbot blue white dark light retro super hello happy city turbo alpha omega prime core spark wave pulse
+github gitlab codeberg sourceforge flutter react kotlin unity expo ionic xiaomi huawei oppo vivo sony motorola oneplus""".split())
+
+
+def tile_for(drawable, names, packages=(), category="other"):
     keys = [norm(drawable)] + [norm(n) for n in names]
     for k in keys:
-        if k in _BRANDS:
-            return _BRANDS[k]
-    for k in keys:
-        if k in _HEX and snap(_HEX[k]):
-            return snap(_HEX[k])
-    return _WEIGHTED[int(hashlib.sha1(drawable.encode()).hexdigest(), 16) % len(_WEIGHTED)]
+        if k in BRANDS:
+            return readable(BRANDS[k])
+    parts = [p for x in packages for p in x.lower().split(".")[1:2]]        # com.<vendor>.app
+    firsts = [w for n in names for w in (" ".join(n.split()[:2]), n.split()[0])]
+    for k in [norm(x) for x in firsts + parts]:
+        if len(k) > 3 and k in BRANDS and k not in _COMMON:
+            return readable(BRANDS[k])
+    pick = lambda options: options[int(hashlib.sha1(drawable.encode()).hexdigest(), 16) % len(options)]
+    for n in [drawable.replace("_", " "), *names]:
+        for w in re.findall(r"[^\W\d_]+", re.sub(r"(?<=[a-z])(?=[A-Z])", " ", n).lower()):
+            if w in _WORDS:
+                return PALETTE[_WORDS[w]]
+    return PALETTE[pick(_CATEGORY[category].split())]

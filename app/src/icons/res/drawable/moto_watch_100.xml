@@ -1,10 +1,10 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="48dp" android:height="48dp" android:viewportWidth="192" android:viewportHeight="192">
 <path android:pathData="M22,22H181V181H22Z" android:fillColor="#111111"/>
 <path android:pathData="M15,15H165V165H15Z" android:fillColor="#FF7BC0" android:strokeColor="#111111" android:strokeWidth="9"/>
-<group android:translateX="27.98" android:translateY="27.98" android:scaleX="0.646" android:scaleY="0.646">
-<path android:pathData="M148,96A52,52 0 0 1 96,148A52,52 0 0 1 44,96A52,52 0 0 1 96,44A52,52 0 0 1 148,96Z" android:strokeColor="#111111" android:strokeWidth="13.1"/>
-<path android:pathData="M126,52L126,28L126,22L120,22L72,22L66,22L66,28L66,52" android:strokeColor="#111111" android:strokeWidth="13.1"/>
-<path android:pathData="M79,66.8L82,72L94.8,93.9L96,96L98.3,96.7L117,102L122.8,103.6" android:strokeColor="#111111" android:strokeWidth="13.1"/>
-<path android:pathData="M126,140L126,164L126,170L120,170L72,170L66,170L66,164L66,140" android:strokeColor="#111111" android:strokeWidth="13.1"/>
+<group android:translateX="25.97" android:translateY="25.97" android:scaleX="0.667" android:scaleY="0.667">
+<path android:pathData="M148,96A52,52 0 0 1 96,148A52,52 0 0 1 44,96A52,52 0 0 1 96,44A52,52 0 0 1 148,96Z" android:strokeColor="#111111" android:strokeWidth="14.1" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+<path android:pathData="M126,52L126,28A6,6 0 0 0 120,22L72,22A6,6 0 0 0 66,28L66,52" android:strokeColor="#111111" android:strokeWidth="14.1" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+<path android:pathData="M82,72L94.8,93.9A6,6 0 0 0 98.3,96.7L117,102" android:strokeColor="#111111" android:strokeWidth="14.1" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+<path android:pathData="M126,140L126,164A6,6 0 0 1 120,170L72,170A6,6 0 0 1 66,164L66,140" android:strokeColor="#111111" android:strokeWidth="14.1" android:strokeLineCap="round" android:strokeLineJoin="round"/>
 </group>
 </vector>
