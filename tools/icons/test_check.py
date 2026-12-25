@@ -60,6 +60,9 @@ class CheckTest(unittest.TestCase):
     def test_released_name_removed(self):
         self.assertTrue(any("released names removed" in m for m in check.check(self.base, previous=["gone_icon"])))
 
+    def test_excluded_icon_may_disappear(self):
+        self.assertEqual(check.check(self.base, previous=["gone_icon"], excluded=["gone_icon"]), [])
+
     def test_enclosed_areas_are_filled(self):
         ring = '<svg width="192" height="192" fill="none"><circle cx="96" cy="96" r="60" stroke="#000" stroke-width="12"/></svg>'
         px = render.image_of(render.icon(ring, "blue"), 192).getpixel((90, 90))

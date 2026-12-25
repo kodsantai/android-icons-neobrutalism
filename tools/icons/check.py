@@ -3,7 +3,7 @@
 import re, subprocess, sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
-from build import KEYWORDS, OUT, ORDER, ROOT
+from build import KEYWORDS, OUT, ORDER, ROOT, rename, rows
 
 MIN_APP_ICONS = 10_000
 MAX_OTHER = .35
@@ -12,7 +12,7 @@ A = "{http://schemas.android.com/apk/res/android}"
 ALLOWED = {"vector", "group", "path"}
 
 
-def check(out=OUT, previous=None, min_icons=MIN_APP_ICONS):
+def check(out=OUT, previous=None, min_icons=MIN_APP_ICONS, excluded=()):
     bad = []
     fail = lambda cond, msg: bad.append(msg) if cond else None
     read = lambda f: [l.split("\t") for l in (out / "assets" / f).read_text("utf8").splitlines()]
@@ -54,7 +54,8 @@ def check(out=OUT, previous=None, min_icons=MIN_APP_ICONS):
                 fail(not (e.get(A + "fillColor") or e.get(A + "strokeColor")), f"{n}: invisible path")
         fail(len(list(root.iter("path"))) < 3, f"{n}: tile without artwork")
     if previous is not None:
-        fail(set(previous) - set(names), f"released names removed: {sorted(set(previous) - set(names))[:5]}")
+        gone = set(previous) - set(names) - set(excluded)
+        fail(gone, f"released names removed: {sorted(gone)[:5]}")
     return bad
 
 
@@ -66,6 +67,6 @@ def released_names():
 
 
 if __name__ == "__main__":
-    problems = check(previous=released_names())
+    problems = check(previous=released_names(), excluded=[rename(r[0]) for r in rows("exclude.txt")])
     print("\n".join(problems[:40]) or "icon pack OK")
     sys.exit(bool(problems))
