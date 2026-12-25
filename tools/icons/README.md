@@ -13,11 +13,13 @@ Output goes to `app/src/icons`. Never edit it by hand. Change these files in `da
 | File | Purpose |
 |---|---|
 | `brand_tiles.txt` | tile colour for known brands |
-| `region_fills.json` | fills for multi-colour logos, largest area first |
 | `category_overrides.tsv` | `drawable`, `category id` |
 | `name_overrides.tsv` | `drawable`, `display name` |
 | `featured.txt` | well-known icons, shown first in their category |
 | `exclude.txt` | icons to drop, for example after a trademark request |
 | `versions.tsv` | first version of each icon, generated, append-only |
+
+Style rules, enforced by `check.py`: a square tile in one flat colour, a hard black shadow, and one black outline
+drawing with sharp corners. Nothing else is coloured.
 
 Launchers save drawable names, so never rename an icon after it has been released.

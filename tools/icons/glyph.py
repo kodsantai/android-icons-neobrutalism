@@ -2,6 +2,7 @@
 import math
 from dataclasses import dataclass
 from io import StringIO
+import numpy as np
 import svgelements as se
 
 
@@ -50,6 +51,74 @@ def _d(path):
     return "".join(out)
 
 
+CORNER = 60      # longest rounded corner that is turned into a point
+CORNER_SMALL = 20
+
+
+def _heading(s, end):
+    """Unit direction at the start or end of a segment."""
+    a, b = (s.point(.98), s.point(1)) if end else (s.point(0), s.point(.02))
+    n = math.hypot(b.x - a.x, b.y - a.y)
+    return ((b.x - a.x) / n, (b.y - a.y) / n) if n > 1e-9 else None
+
+
+def _turn(u, v):
+    return math.degrees(math.atan2(u[0] * v[1] - u[1] * v[0], u[0] * v[0] + u[1] * v[1]))
+
+
+def _corner(run, u, v, limit):
+    """Where the straight sides around a rounded corner meet, or None if this is not one."""
+    a, b = run[0].start, run[-1].end
+    turns = [_turn(_heading(s, False) or u, _heading(s, True) or u) for s in run]
+    total = sum(turns)
+    if not 40 < abs(total) < 140 or any(t * total < 0 for t in turns) or math.hypot(b.x - a.x, b.y - a.y) > limit:
+        return None
+    den = u[0] * v[1] - u[1] * v[0]
+    if abs(den) < .3:
+        return None
+    dx, dy = b.x - a.x, b.y - a.y
+    t, w = (dx * v[1] - dy * v[0]) / den, (dx * u[1] - dy * u[0]) / den
+    return (a.x + t * u[0], a.y + t * u[1]) if 0 < t < limit and -limit < w < 0 else None
+
+
+def sharpen(path, limit=CORNER):
+    """Replaces rounded corners with points. Circles and real curves keep their shape."""
+    out = se.Path()
+    for sub in path.as_subpaths():
+        segs = [s for s in se.Path(sub) if not isinstance(s, se.Move)]
+        closed = bool(segs) and isinstance(segs[-1], se.Close)
+        if closed:
+            z = segs.pop()
+            if z.start and z.end and math.hypot(z.start.x - z.end.x, z.start.y - z.end.y) > .05:
+                segs.append(se.Line(z.start, z.end))
+        segs = [s for s in segs if math.hypot(s.end.x - s.start.x, s.end.y - s.start.y) > .02 or not isinstance(s, se.Line)]
+        if not segs:
+            out += se.Path(sub)
+            continue
+        n = len(segs)
+        flat = [math.hypot(s.end.x - s.start.x, s.end.y - s.start.y) > 3 if isinstance(s, se.Line) else abs(_turn(_heading(s, False) or (1, 0), _heading(s, True) or (1, 0))) < 22 for s in segs]
+        k = next((i for i in range(n) if flat[i]), None)
+        if k is not None and closed:                    # start on a straight side so corners never wrap
+            segs, flat = segs[k:] + segs[:k], flat[k:] + flat[:k]
+        res, i = [], 0
+        while i < n:
+            j = i
+            while j < n and not flat[j]:
+                j += 1
+            nxt = segs[j] if j < n else (segs[0] if closed and k is not None else None)
+            if j > i and i > 0 and nxt is not None and j - i <= 3:
+                u, v = _heading(segs[i - 1], True), _heading(nxt, False)
+                x = u and v and _corner(segs[i:j], u, v, limit)
+                if x:
+                    res += [se.Line(segs[i].start, x), se.Line(x, segs[j - 1].end)]
+                    i = j
+                    continue
+            res += segs[i:max(j, i + 1)]
+            i = max(j, i + 1)
+        out += se.Path(se.Move(res[0].start), *res, *([se.Close(res[-1].end, res[0].start)] if closed else []))
+    return out
+
+
 def _dash(path, pattern, offset):
     """Expands a dashed stroke into separate polylines (VectorDrawable has no dashes)."""
     out = []
@@ -79,9 +148,102 @@ def _dash(path, pattern, offset):
     return "".join("M" + "L".join(f"{num(q.x)},{num(q.y)}" for q in s[:: max(1, len(s) // 12)] + s[-1:]) for s in out)
 
 
-def parse(svg):
+def _pts(segs):
+    """Points along the line with their distance from its start."""
+    out, run = [], 0
+    for s in segs:
+        n = 2 if isinstance(s, se.Line) else 12
+        if isinstance(s, se.Line):
+            n = max(2, int(math.hypot(s.end.x - s.start.x, s.end.y - s.start.y) / 3))
+        for i in range(n + 1):
+            q = s.point(i / n)
+            if out:
+                run += math.hypot(q.x - out[-1][0], q.y - out[-1][1])
+            out.append((q.x, q.y, run))
+    return np.array(out)
+
+
+def _reverse(segs):
+    p = se.Path(se.Move(segs[0].start), *segs)
+    p.reverse()
+    return [x for x in p if not isinstance(x, se.Move)]
+
+
+def _near(a, b, tol=1.5):
+    return math.hypot(a.x - b.x, a.y - b.y) < tol
+
+
+def _join(lines):
+    """Connects lines that share an endpoint, so they meet in a clean corner."""
+    lines, i = list(lines), 0
+    while i < len(lines):
+        a, hit = lines[i], None
+        for j in range(i + 1, len(lines)):
+            b = lines[j]
+            if _near(a[-1].end, b[0].start):
+                hit = a, b
+            elif _near(a[-1].end, b[-1].end):
+                hit = a, _reverse(b)
+            elif _near(a[0].start, b[-1].end):
+                hit = b, a
+            elif _near(a[0].start, b[0].start):
+                hit = _reverse(b), a
+            if hit:
+                x, y = hit
+                gap = [] if _near(x[-1].end, y[0].start, .01) else [se.Line(x[-1].end, y[0].start)]
+                lines[i] = [*x, *gap, *y]
+                del lines[j]
+                break
+        if not hit:
+            i += 1
+    return lines
+
+
+def _finish(strokes, limit):
+    """Joins lines, sharpens corners and squares off the ends that do not run into another line."""
+    done = []                                        # [segments, closed, width]
+    for w in sorted({w for _, w in strokes}):
+        free = []
+        for path, _ in (x for x in strokes if x[1] == w):
+            for sub in path.as_subpaths():
+                segs = [s for s in se.Path(sub) if not isinstance(s, se.Move)]
+                if not segs:
+                    continue
+                if isinstance(segs[-1], se.Close):
+                    done.append([segs, True, w])
+                elif sum(s.length(error=1e-2) for s in segs) < 1:       # a dot: a zero-length line with a cap
+                    q = segs[0].start
+                    done.append([[se.Line((q.x - w / 2, q.y), (q.x + w / 2, q.y))], None, w])
+                else:
+                    free.append(segs)
+        for segs in _join(free):
+            closed = len(segs) > 1 and _near(segs[0].start, segs[-1].end)
+            done.append([segs + [se.Close(segs[-1].end, segs[0].start)] if closed else segs, closed, w])
+    pts = [_pts([s for s in segs if not isinstance(s, se.Close) or not _near(s.start, s.end, .01)]) for segs, _, _ in done]
+    out = []
+    for i, (segs, closed, w) in enumerate(done):
+        path = sharpen(se.Path(se.Move(segs[0].start), *segs), limit)
+        if closed is False:
+            segs = [x for x in path if not isinstance(x, se.Move)]
+            for end in (False, True):
+                q = segs[-1].end if end else segs[0].start
+                h = _heading(segs[-1] if end else segs[0], end)
+                own = pts[i]
+                away = own[np.abs(own[:, 2] - (own[-1, 2] if end else 0)) > w * 2]
+                rest = np.vstack([away, *(p for k, p in enumerate(pts) if k != i)])
+                if h and not (len(rest) and np.hypot(rest[:, 0] - q.x, rest[:, 1] - q.y).min() < w * .7):
+                    k = w / 2 if end else -w / 2
+                    x = se.Point(q.x + h[0] * k, q.y + h[1] * k)
+                    segs = [*segs, se.Line(q, x)] if end else [se.Line(x, q), *segs]
+            path = se.Path(se.Move(segs[0].start), *segs)
+        out.append(P(_d(path), None, "#000000", w))
+    return out
+
+
+def parse(svg, limit=CORNER):
+    """Filled shapes and dashes as they are, plus all other lines cleaned up by _finish. Line ends are flat."""
     doc = se.SVG.parse(StringIO(svg), reify=True, ppi=96, color="black")
-    res = []
+    res, strokes = [], []
     for e in doc.elements():
         if not isinstance(e, se.Shape) or e.values.get("visibility") == "hidden":
             continue
@@ -91,16 +253,15 @@ def parse(svg):
         v = e.values
         fill = None if e.fill is None or e.fill.value is None else e.fill.hex
         stroke = None if e.stroke is None or e.stroke.value is None else e.stroke.hex
-        if not fill and not stroke:
-            continue
         dash = v.get("stroke-dasharray")
+        if fill:
+            res.append(P(_d(sharpen(path, limit)), fill, evenodd=v.get("fill-rule") == "evenodd"))
         if stroke and dash and dash != "none":
             pat = [float(x) for x in dash.replace(",", " ").split()]
             pat = pat * 2 if len(pat) % 2 else pat
             k = e.stroke_width / float(v.get("stroke-width", 1) or 1)
             d = _dash(path, [x * k for x in pat], float(v.get("stroke-dashoffset", 0) or 0) * k)
-        else:
-            d = _d(path)
-        res.append(P(d, fill, stroke, float(e.stroke_width) if stroke else 0,
-                     v.get("stroke-linecap", "butt"), v.get("stroke-linejoin", "miter"), v.get("fill-rule") == "evenodd"))
-    return res
+            res.append(P(d, None, stroke, float(e.stroke_width), "butt" if v.get("stroke-linecap", "butt") == "butt" else "square"))
+        elif stroke:
+            strokes.append((path, round(float(e.stroke_width), 2)))
+    return res + _finish(strokes, limit)

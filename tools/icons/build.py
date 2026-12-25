@@ -7,7 +7,7 @@ from pathlib import Path
 from html import unescape
 from xml.sax.saxutils import escape
 import original, render
-from style import PALETTE, REGION_FILLS, tile_for
+from style import tile_for
 
 HERE = Path(__file__).resolve().parent
 DATA, UP = HERE / "data", HERE / "data" / "lawnicons"
@@ -22,8 +22,8 @@ TITLES = {r["id"]: r["title"] for r in RULES["rules"]} | dict(
 KEYWORDS = set("""abstract assert boolean break byte case catch char class const continue default do double else enum extends
 final finally float for goto if implements import instanceof int interface long native new package private protected public
 return short static strictfp super switch synchronized this throw throws transient try void volatile while true false null""".split())
-FOLDER_COLORS = ["yellow", "blue", "pink", "green", "violet", "orange", "red", "cyan", "white"]
-DRAWER_COLORS = ["yellow", "blue", "pink", "green", "violet", "orange", "red", "white"]
+FOLDER_COLORS = ["yellow", "blue", "pink", "green", "violet", "orange", "red", "cyan", "teal"]
+DRAWER_COLORS = ["yellow", "blue", "pink", "green", "violet", "orange", "red", "teal"]
 MISC_COLORS = ["yellow", "blue", "pink", "green", "violet"]
 BACK_COLORS = ["yellow", "blue", "pink", "green", "orange", "violet", "teal", "cyan"]
 BLOCKED_ALIASES = {"spotifuck"}
@@ -113,7 +113,7 @@ def category_of(name, drawable, package):
 def draw(job):
     name, kind, args = job
     if kind == "glyph":
-        g = render.HANDMADE[name]() if name in render.HANDMADE else render.icon(*args)
+        g = render.icon(*args)
     else:
         g = render.calendar(*args)
     return name, render.vector_of(g)
@@ -152,7 +152,7 @@ def main():
         title = name_over.get(out) or (own or [ranked[0].split("~~")[-1].strip()])[0]
         cat = cat_over.get(out) or min(votes[d], key=lambda c: (c == "other", -votes[d][c], ORDER.index(c)))
         icons[out] = (title, cat, [a for a in dict.fromkeys(parts) if a != title and a.lower() not in BLOCKED_ALIASES])
-        jobs.append((out, "glyph", (svg[d], tile_for(d, ranked), REGION_FILLS.get(d))))
+        jobs.append((out, "glyph", (svg[d], tile_for(d, ranked))))
     app_icons = len(icons)
 
     def add(prefix, cat, art, colors, label):
@@ -160,7 +160,7 @@ def main():
             for c in colors:
                 n = f"{prefix}_{key}_{c}"
                 icons[n] = (f"{label(key.replace('_', ' '))} ({c})", cat, [])
-                jobs.append((n, "glyph", (wrap(body), c, None)))
+                jobs.append((n, "glyph", (wrap(body), c)))
     wrap = lambda b: f'<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" fill="none">{b}</svg>'
     add("folder", "folders", {e: original.folder(e) for e in original.E}, FOLDER_COLORS,
         lambda k: "Folder" if k == "plain" else f"{k.capitalize()} folder")
@@ -216,7 +216,6 @@ def main():
           f"{len({p for p, _, _ in comps})} packages, other {count['other'] / app_icons:.0%}")
     if "--only-data" in sys.argv:
         return
-    assert set(REGION_FILLS) <= set(svg), set(REGION_FILLS) - set(svg)
     dst = OUT / "res" / "drawable"
     for f in dst.glob("*.xml"):
         if f.stem not in icons:

@@ -1,8 +1,11 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="48dp" android:height="48dp" android:viewportWidth="192" android:viewportHeight="192">
-<path android:pathData="M59,23H145A36,36 0 0 1 181,59V145A36,36 0 0 1 145,181H59A36,36 0 0 1 23,145V59A36,36 0 0 1 59,23Z" android:fillColor="#111111"/>
-<path android:pathData="M47,15H133A32,32 0 0 1 165,47V133A32,32 0 0 1 133,165H47A32,32 0 0 1 15,133V47A32,32 0 0 1 47,15Z" android:fillColor="#FFD02F" android:strokeColor="#111111" android:strokeWidth="9"/>
-<group android:translateX="25.18" android:translateY="25.18" android:scaleX="0.677" android:scaleY="0.677">
-<path android:pathData="M26.5,79.5L26.5,112L47.5,112.5L54,109.5L57.5,103L57.5,88.5L54.5,82.5L47.5,79Z" android:fillColor="#FFFFFF"/>
-<path android:pathData="M99,75L99,117M138,99L162,99M138,117L138,81A6,6 0 0 1 144,75L170,75M28,117L46,117C54.8,117 62,109.8 62,101L62,91C62,82.2 54.8,75 46,75L28,75A6,6 0 0 0 22,81L22,111A6,6 0 0 0 28,117ZM80,75L118,75" android:strokeColor="#111111" android:strokeWidth="12" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+<path android:pathData="M22,22H181V181H22Z" android:fillColor="#111111"/>
+<path android:pathData="M15,15H165V165H15Z" android:fillColor="#FF7BC0" android:strokeColor="#111111" android:strokeWidth="9"/>
+<group android:translateX="27.95" android:translateY="27.79" android:scaleX="0.648" android:scaleY="0.648">
+<path android:pathData="M28,117L46,117L62,117L62,101L62,91L62,75L46,75L28,75L22,75L22,81L22,111L22,117L28,117Z" android:strokeColor="#111111" android:strokeWidth="13.1"/>
+<path android:pathData="M99,75L99,117L99,123" android:strokeColor="#111111" android:strokeWidth="13.1"/>
+<path android:pathData="M138,99L162,99L168,99" android:strokeColor="#111111" android:strokeWidth="13.1"/>
+<path android:pathData="M138,123L138,117L138,81L138,75L144,75L170,75L176,75" android:strokeColor="#111111" android:strokeWidth="13.1"/>
+<path android:pathData="M74,75L80,75L118,75L124,75" android:strokeColor="#111111" android:strokeWidth="13.1"/>
 </group>
 </vector>

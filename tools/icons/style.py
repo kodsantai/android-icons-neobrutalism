@@ -6,14 +6,9 @@ DATA = Path(__file__).parent / "data"
 INK = "#111111"
 PALETTE = dict(
     yellow="#FFD02F", orange="#FF8B3D", red="#FF5A52", pink="#FF7BC0", magenta="#E85BEA", violet="#A97BFF",
-    indigo="#7C8CFF", blue="#3FA2FF", cyan="#4FDDF0", teal="#1FD6A6", green="#54D65B", lime="#B8F02E",
-    cream="#FFF3D1", white="#FFFFFF")
-# Fill for enclosed regions by nesting depth: 1st, 2nd. Deeper regions go back to the tile colour.
-ACCENTS = {c: ("white", "yellow") for c in PALETTE} | dict(
-    yellow=("white", "red"), cyan=("white", "pink"), lime=("white", "pink"), indigo=("white", "pink"),
-    magenta=("white", "cyan"), cream=("yellow", "red"), white=("yellow", "blue"))
+    indigo="#7C8CFF", blue="#3FA2FF", cyan="#4FDDF0", teal="#1FD6A6", green="#54D65B", lime="#B8F02E")
 _WEIGHTED = (["yellow"] * 3 + ["pink"] * 3 + ["blue"] * 3 + ["orange", "violet", "teal", "red", "lime", "cyan", "green"] * 2
-             + ["indigo", "magenta", "cream", "white"])
+             + ["indigo", "magenta"])
 
 
 def norm(s):
@@ -36,14 +31,14 @@ def _oklch(h):
     return .2104542553 * l + .793617785 * m - .0040720468 * s, math.hypot(a, bb), math.degrees(math.atan2(bb, a)) % 360
 
 
-_HUES = {k: _oklch(v)[2] for k, v in PALETTE.items() if k not in ("cream", "white")}
+_HUES = {k: _oklch(v)[2] for k, v in PALETTE.items()}
 
 
 def snap(h):
-    """Nearest palette colour by hue, so every brand stays loud and black outlines stay visible."""
-    light, chroma, hue = _oklch(h)
+    """Nearest palette colour by hue. None for black, white and grey brands."""
+    _, chroma, hue = _oklch(h)
     if chroma < .045:
-        return "white" if light < .5 else "cream"
+        return None
     return min(_HUES, key=lambda k: abs((_HUES[k] - hue + 180) % 360 - 180))
 
 
@@ -55,7 +50,6 @@ for _line in (DATA / "brand_tiles.txt").read_text("utf8").splitlines():
         for _n in _names.split(", "):
             _BRANDS[norm(_n)] = _c
 _HEX = {norm(k): v for k, v in json.loads((DATA / "simple_icons_hex.json").read_text("utf8")).items()}
-REGION_FILLS = {k: v for k, v in json.loads((DATA / "region_fills.json").read_text("utf8")).items() if k[0] != "_"}
 
 
 def tile_for(drawable, names):
@@ -64,6 +58,6 @@ def tile_for(drawable, names):
         if k in _BRANDS:
             return _BRANDS[k]
     for k in keys:
-        if k in _HEX:
+        if k in _HEX and snap(_HEX[k]):
             return snap(_HEX[k])
     return _WEIGHTED[int(hashlib.sha1(drawable.encode()).hexdigest(), 16) % len(_WEIGHTED)]
