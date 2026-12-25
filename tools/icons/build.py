@@ -26,6 +26,7 @@ FOLDER_COLORS = ["yellow", "blue", "pink", "green", "violet", "orange", "red", "
 DRAWER_COLORS = ["yellow", "blue", "pink", "green", "violet", "orange", "red", "white"]
 MISC_COLORS = ["yellow", "blue", "pink", "green", "violet"]
 BACK_COLORS = ["yellow", "blue", "pink", "green", "orange", "violet", "teal", "cyan"]
+BLOCKED_ALIASES = {"spotifuck"}
 TODAY = datetime.date.today().isoformat()
 
 
@@ -50,18 +51,27 @@ def rename(d):
 
 def load_mapping():
     text = (UP / "appfilter.xml").read_text("utf8")
-    items, cals, seen, skipped = [], [], set(), 0
+    items, cals, expanded, seen, skipped = [], [], [], set(), 0
     for tag, attrs in re.findall(r"<(item|calendar)\b([^>]*?)/?>", text):
         a = {k: unescape(unescape(v)) for k, v in re.findall(r'(\w+)="([^"]*)"', attrs)}
         m = re.fullmatch(r"ComponentInfo\{([\w.]+)/([\w.$-]+)\}", a.get("component", ""))
         if not m:
             skipped += 1
             continue
+        short = m[2].startswith(".")
+        cls = m[1] + m[2] if short else m[2]     # launchers compare full class names
+        m = (m[0], m[1], cls)
         if tag == "calendar":
             cals.append((m[1], m[2], a.get("name", "Calendar")))
+        elif short:
+            expanded.append((m[1], m[2], a["drawable"], a["name"]))
         elif (m[1], m[2]) not in seen:
             seen.add((m[1], m[2]))
             items.append((m[1], m[2], a["drawable"], a["name"]))
+    for i in expanded:                   # an entry with the full name wins
+        if i[:2] not in seen:
+            seen.add(i[:2])
+            items.append(i)
     if skipped:
         print(f"skipped {skipped} malformed upstream components", file=sys.stderr)
     for p, c, n in cals:                 # static icon for launchers without calendar support
@@ -109,6 +119,10 @@ def draw(job):
     return name, render.vector_of(g)
 
 
+def slug(s):
+    return re.sub(r"[^a-z0-9]", "", s.lower())
+
+
 def sort_key(name):
     s = unicodedata.normalize("NFKD", name)
     return "".join(c for c in s if not unicodedata.combining(c)).casefold(), name
@@ -134,9 +148,10 @@ def main():
         ranked = [n for n, _ in names[d].most_common()]
         # "native name ~~ Latin name": show the Latin one, keep both searchable
         parts = [x.strip() for n in ranked for x in n.split("~~")]
-        title = name_over.get(out) or ranked[0].split("~~")[-1].strip()
+        own = [n for n in parts if slug(n) in (slug(d), slug(d.removeprefix("generic_")))]
+        title = name_over.get(out) or (own or [ranked[0].split("~~")[-1].strip()])[0]
         cat = cat_over.get(out) or min(votes[d], key=lambda c: (c == "other", -votes[d][c], ORDER.index(c)))
-        icons[out] = (title, cat, [a for a in dict.fromkeys(parts) if a != title])
+        icons[out] = (title, cat, [a for a in dict.fromkeys(parts) if a != title and a.lower() not in BLOCKED_ALIASES])
         jobs.append((out, "glyph", (svg[d], tile_for(d, ranked), REGION_FILLS.get(d))))
     app_icons = len(icons)
 
@@ -160,7 +175,11 @@ def main():
         versions.setdefault(d, ver)
     (DATA / "versions.tsv").write_text("".join(f"{k}\t{v}\n" for k, v in sorted(versions.items())), "utf8")
 
-    key = lambda d: (ORDER.index(icons[d][1]), [int(d[9:])] if icons[d][1] == "calendar" and d[9:].isdigit() else [0], sort_key(icons[d][0]), d)
+    featured = {r[0]: i for i, r in enumerate(rows("featured.txt"))}
+    unknown = (set(featured) | set(name_over) | set(cat_over)) - set(icons) - {rename(d) for d in excluded}
+    if unknown:
+        sys.exit(f"data files name icons that do not exist: {sorted(unknown)}")
+    key = lambda d: (ORDER.index(icons[d][1]), featured.get(d, len(featured)), [int(d[9:])] if icons[d][1] == "calendar" and d[9:].isdigit() else [0], sort_key(icons[d][0]), d)
     order = sorted(icons, key=key)
     index = {d: i for i, d in enumerate(order)}
 

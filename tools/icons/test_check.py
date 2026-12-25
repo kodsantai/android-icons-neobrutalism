@@ -51,6 +51,9 @@ class CheckTest(unittest.TestCase):
     def test_malformed_component(self):
         self.broken("res/xml/appfilter.xml", lambda s: s.replace("ComponentInfo{com.whatsapp/", "ComponentInfo{com.whatsapp", 1), "malformed component")
 
+    def test_class_shorthand_never_matches_in_launchers(self):
+        self.broken("res/xml/appfilter.xml", lambda s: s.replace("/com.whatsapp.", "/.", 1), "malformed component")
+
     def test_unsupported_vector_tag(self):
         self.broken("res/drawable/whatsapp.xml", lambda s: s.replace("</vector>", "<clip-path/></vector>"), "not allowed")
 
