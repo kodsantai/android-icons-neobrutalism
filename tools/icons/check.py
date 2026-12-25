@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+"""Fails when the generated pack is incomplete or a launcher could not use it."""
+import re, subprocess, sys
+import xml.etree.ElementTree as ET
+from pathlib import Path
+from build import KEYWORDS, OUT, ORDER, ROOT
+
+MIN_APP_ICONS = 10_000
+MAX_OTHER = .35
+MAX_PATH = 8000
+A = "{http://schemas.android.com/apk/res/android}"
+ALLOWED = {"vector", "group", "path"}
+
+
+def check(out=OUT, previous=None, min_icons=MIN_APP_ICONS):
+    bad = []
+    fail = lambda cond, msg: bad.append(msg) if cond else None
+    read = lambda f: [l.split("\t") for l in (out / "assets" / f).read_text("utf8").splitlines()]
+    cat = read("catalog.tsv")
+    names = [r[0] for r in cat]
+    fail(any(len(r) != 5 for r in cat), "catalog.tsv: wrong column count")
+    fail(len(set(names)) != len(names), "duplicate drawable names")
+    for n in names:
+        fail(not re.fullmatch(r"[a-z_][a-z0-9_]*", n) or n in KEYWORDS or n.startswith("nb_"), f"bad drawable name: {n}")
+    fail(any(r[2] not in ORDER for r in cat), "unknown category id")
+    apps = [r for r in cat if r[2] not in ("folders", "calendar", "drawer", "misc")]
+    fail(len(apps) < min_icons, f"only {len(apps)} app icons, need {min_icons}")
+    other = sum(r[2] == "other" for r in apps) / max(1, len(apps))
+    fail(other > MAX_OTHER, f"{other:.0%} of icons are uncategorised")
+    files = {f.stem: f for f in (out / "res/drawable").glob("*.xml")}
+    fail(set(names) - set(files), f"missing drawables: {sorted(set(names) - set(files))[:5]}")
+    fail(set(files) - set(names), f"drawables not in the catalog: {sorted(set(files) - set(names))[:5]}")
+    fail(any(f"calendar_{d}" not in files for d in range(1, 32)), "calendar days incomplete")
+    for f in ("appfilter.xml", "drawable.xml"):
+        fail((out / "res/xml" / f).read_bytes() != (out / "assets" / f).read_bytes(), f"{f}: res and assets differ")
+    af = ET.parse(out / "res/xml/appfilter.xml").getroot()
+    seen = set()
+    for i in af.iter("item"):
+        c = i.get("component")
+        fail(c in seen, f"duplicate component: {c}")
+        fail(not re.fullmatch(r"ComponentInfo\{[\w.]+/[\w.$-]+\}", c), f"malformed component: {c}")
+        fail(i.get("drawable") not in files, f"appfilter points to missing {i.get('drawable')}")
+        seen.add(c)
+    masks = [v for t in ("iconback", "iconmask", "iconupon") for e in af.iter(t) for v in e.attrib.values()]
+    fail(len(masks) < 3 or any(not (out / f"res/drawable-nodpi/{m}.png").exists() for m in masks), "mask images missing")
+    fail({i.get("drawable") for i in ET.parse(out / "res/xml/drawable.xml").getroot().iter("item")} != set(names), "drawable.xml does not match the catalog")
+    for n, f in files.items():
+        root = ET.parse(f).getroot()
+        for e in root.iter():
+            fail(e.tag not in ALLOWED, f"{n}: <{e.tag}> not allowed")
+            if e.tag == "path":
+                d = e.get(A + "pathData", "")
+                fail(not d or len(d) > MAX_PATH or "nan" in d or "inf" in d, f"{n}: bad path data ({len(d)} characters)")
+                fail(not (e.get(A + "fillColor") or e.get(A + "strokeColor")), f"{n}: invisible path")
+        fail(len(list(root.iter("path"))) < 3, f"{n}: tile without artwork")
+    if previous is not None:
+        fail(set(previous) - set(names), f"released names removed: {sorted(set(previous) - set(names))[:5]}")
+    return bad
+
+
+def released_names():
+    """Drawables in the last release tag. Launchers store names, so they must never disappear."""
+    git = lambda *a: subprocess.run(["git", "-C", str(ROOT), *a], capture_output=True, text=True).stdout
+    tag = git("tag", "--list", "v*", "--sort=-v:refname").split()
+    return [l.split("\t")[0] for l in git("show", f"{tag[0]}:app/src/icons/assets/catalog.tsv").splitlines()] if tag else None
+
+
+if __name__ == "__main__":
+    problems = check(previous=released_names())
+    print("\n".join(problems[:40]) or "icon pack OK")
+    sys.exit(bool(problems))

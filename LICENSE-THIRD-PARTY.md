@@ -1,0 +1,12 @@
+# Third-party material
+
+| What | Licence | How it is used |
+|---|---|---|
+| [Lawnicons](https://github.com/LawnchairLauncher/lawnicons) glyphs and app mapping | Apache-2.0, full text in `tools/icons/data/lawnicons/LICENSE` | **Modified.** The line art is recoloured, filled, outlined and placed on tiles. Pinned commit in `UPSTREAM_COMMIT`. |
+| [Simple Icons](https://github.com/simple-icons/simple-icons) brand colours | CC0-1.0 | Hex values only. None of its artwork is used. |
+| [Space Grotesk](https://github.com/floriankarsten/space-grotesk) | OFL-1.1, full text in `app/src/main/assets/licences/space-grotesk-ofl.txt` | Bundled font for titles and headings. |
+| AndroidX, Jetpack Compose, Kotlin | Apache-2.0, full text in `app/src/main/assets/licences/apache-2.0.txt` | App libraries. |
+
+Folder, app drawer, calendar page and miscellaneous artwork is original (`tools/icons/original.py`).
+
+App names and logos belong to their owners. This project is not affiliated with or endorsed by them.

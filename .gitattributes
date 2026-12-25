@@ -3,4 +3,5 @@
 *.png binary
 *.jar binary
 *.ttf binary
-app/src/icons/** linguist-generated
+app/src/icons/** linguist-generated=true -diff
+tools/icons/data/lawnicons/** linguist-vendored=true
