@@ -2,11 +2,17 @@ package com.kodsantai.neobrutalism.iconpack
 
 import android.content.ClipboardManager
 import android.content.Intent
+import android.view.ViewGroup
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.TouchInjectionScope
+import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasScrollToKeyAction
 import androidx.compose.ui.test.hasSetTextAction
@@ -20,10 +26,14 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
+import androidx.core.graphics.Insets
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.test.core.app.ActivityScenario
 import com.kodsantai.neobrutalism.iconpack.core.IconSort
 import com.kodsantai.neobrutalism.iconpack.data.Prefs
 import com.kodsantai.neobrutalism.iconpack.data.ThemeMode
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -31,6 +41,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadows.ShadowToast
 
 @RunWith(RobolectricTestRunner::class)
 class ScreenTest {
@@ -258,6 +269,120 @@ class ScreenTest {
         }
         compose.waitForIdle()
         compose.icon("#mono").assertDoesNotExist()
+    }
+
+    @Test fun `scroller reacts beside the thumb and lets taps through`() {
+        testApp.prefs.setSort(IconSort.NAME)
+        launch()
+        // 40 dp from the edge is inside the 48 dp target and also inside the last column.
+        fun beside(scope: TouchInjectionScope) = with(scope) { Offset(right - 40.dp.toPx(), 220.dp.toPx()) }
+        compose.onRoot().performTouchInput { click(beside(this)) }
+        compose.waitForText("Copy name")
+        compose.onNodeWithContentDescription("Close").performClick()
+        compose.icon("#mono").assertExists()
+
+        compose.onRoot().performTouchInput {
+            down(beside(this))
+            repeat(10) { moveBy(Offset(0f, 30.dp.toPx())) }
+            up()
+        }
+        compose.waitForIdle()
+        compose.icon("#mono").assertDoesNotExist()
+        compose.onAllNodesWithText("Copy name").assertCountEquals(0)
+    }
+
+    @Test fun `keyboard leaves the results visible`() {
+        val scenario = launch()
+        compose.onNode(hasSetTextAction()).performTextInput("a")
+        val root = compose.onRoot().getUnclippedBoundsInRoot()
+        fun gridBottom() = compose.onAllNodes(hasScrollToIndexAction()).let { nodes ->
+            List(nodes.fetchSemanticsNodes().size) { nodes[it].getUnclippedBoundsInRoot().bottom }.max()
+        }
+        scenario.setInsets(navigation = 48, keyboard = 0)
+        compose.waitForIdle()
+        assertEquals(root.bottom.value, gridBottom().value, 1f)
+
+        // The keyboard inset already includes the navigation bar, so the list ends exactly at the keyboard.
+        scenario.setInsets(navigation = 48, keyboard = 320)
+        compose.waitForIdle()
+        assertEquals(root.bottom.value - 320, gridBottom().value, 1f)
+
+        compose.onNode(hasSetTextAction()).performTextInput("zzzzqq")
+        compose.waitForText("Nothing found")
+        val button = compose.onNodeWithText("Clear search").getUnclippedBoundsInRoot()
+        assertTrue("$button", button.bottom.value <= root.bottom.value - 320)
+    }
+
+    @Test fun `intent extras can't reach the saved state`() {
+        val intent = Intent(testApp, MainActivity::class.java)
+            .putExtra("tab", "x").putExtra("my_apps", "x").putExtra("query", 7).putExtra("filter", "category:google")
+        ActivityScenario.launch<MainActivity>(intent)
+        compose.waitForGrid()
+        compose.onNodeWithText("Icons").assertIsSelected()
+        compose.chip("All").assertIsSelected()
+    }
+
+    @Test fun `request sheet and choice survive recreation`() {
+        installSampleApps()
+        val scenario = launch()
+        openSettings()
+        compose.onNodeWithText("Request 4").performClick()
+        compose.waitForText("Send 4 by email")
+        compose.onNodeWithText("Tidal Clock").performClick()
+        compose.waitForText("Send 3 by email")
+
+        scenario.recreate()
+        compose.waitForText("Send 3 by email")
+        compose.onNodeWithText("Tidal Clock").assertIsOff()
+        compose.onNodeWithText("Corner Bakery").assertIsOn()
+    }
+
+    @Test fun `apply steps survive recreation`() {
+        installHome("fr.neamar.kiss", "KISS")
+        val scenario = launch()
+        openSettings()
+        compose.onNodeWithText("How to apply on KISS").performClick()
+        compose.waitForText("Open KISS settings.")
+        scenario.recreate()
+        compose.waitForText("Open KISS settings.")
+    }
+
+    @Test fun `full storage shows a message and keeps the request open`() {
+        installSampleApps()
+        // A file where the export folder should be fails the same way as a full disk: with an IOException.
+        File(testApp.cacheDir, "request").writeText("")
+        launch()
+        openSettings()
+        compose.onNodeWithText("Request 4").performClick()
+        compose.waitForText("Send 4 by email")
+        compose.onNodeWithText("Send 4 by email").performClick()
+        compose.waitUntil(20_000) { ShadowToast.getTextOfLatestToast() != null }
+        assertEquals(testApp.getString(R.string.export_failed), ShadowToast.getTextOfLatestToast())
+        compose.onNodeWithText("Send 4 by email").assertIsEnabled()
+    }
+
+    @Test fun `full storage shows a message when sharing`() {
+        File(testApp.cacheDir, "share").writeText("")
+        testApp.prefs.setFavorite("whatsapp", true)
+        launch()
+        compose.chip("Favourites").performClick()
+        compose.waitForText("1 icon")
+        compose.icon("WhatsApp").performClick()
+        compose.onNodeWithContentDescription("Share icon").performClick()
+        compose.waitUntil(20_000) { ShadowToast.getTextOfLatestToast() != null }
+        assertEquals(testApp.getString(R.string.export_failed), ShadowToast.getTextOfLatestToast())
+    }
+
+    private fun ActivityScenario<MainActivity>.setInsets(navigation: Int, keyboard: Int) = onActivity { activity ->
+        val density = activity.resources.displayMetrics.density
+        fun bottom(dp: Int) = Insets.of(0, 0, 0, (dp * density).toInt())
+        val insets = WindowInsetsCompat.Builder()
+            .setInsets(WindowInsetsCompat.Type.navigationBars(), bottom(navigation))
+            .setInsets(WindowInsetsCompat.Type.ime(), bottom(keyboard))
+            .setVisible(WindowInsetsCompat.Type.ime(), keyboard > 0)
+            .build()
+        val content = activity.findViewById<ViewGroup>(android.R.id.content)
+        ViewCompat.dispatchApplyWindowInsets(content.getChildAt(0), insets)
     }
 
     @Test fun `filter survives recreation`() {

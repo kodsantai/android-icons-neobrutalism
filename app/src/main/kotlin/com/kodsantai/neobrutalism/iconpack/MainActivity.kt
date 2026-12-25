@@ -11,7 +11,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.DEFAULT_ARGS_KEY
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.viewmodel.CreationExtras
+import androidx.lifecycle.viewmodel.MutableCreationExtras
 import com.kodsantai.neobrutalism.iconpack.core.IconEntry
 import com.kodsantai.neobrutalism.iconpack.core.Launchers
 import com.kodsantai.neobrutalism.iconpack.ui.AppScreen
@@ -24,6 +27,11 @@ private const val PICKED_ICON_SIZE = 192
 
 class MainActivity : ComponentActivity() {
     private val vm: MainViewModel by viewModels()
+
+    // By default the extras of the launching intent end up in the view model's saved state. This activity is
+    // exported, so any app could set or break that state. Start from nothing instead.
+    override val defaultViewModelCreationExtras: CreationExtras
+        get() = MutableCreationExtras(super.defaultViewModelCreationExtras).apply { set(DEFAULT_ARGS_KEY, Bundle()) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val splash = installSplashScreen()

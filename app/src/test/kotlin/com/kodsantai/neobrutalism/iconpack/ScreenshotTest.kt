@@ -28,6 +28,7 @@ import androidx.core.graphics.createBitmap
 import androidx.core.graphics.drawable.toBitmap
 import androidx.test.core.app.ActivityScenario
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
+import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import com.kodsantai.neobrutalism.iconpack.core.IconSort
@@ -40,6 +41,8 @@ import org.robolectric.RuntimeEnvironment
 
 @RunWith(RobolectricTestRunner::class)
 class ScreenshotTest {
+    /** Text and curves can differ by a few pixels between machines. */
+    private val options = RoborazziOptions(compareOptions = RoborazziOptions.CompareOptions(changeThreshold = 0.002f))
     @get:Rule val compose = createEmptyComposeRule()
 
     private fun launch(theme: ThemeMode, intent: Intent = Intent(testApp, MainActivity::class.java)) {
@@ -55,7 +58,7 @@ class ScreenshotTest {
             Thread.sleep(120)
         }
         compose.waitForIdle()
-        captureScreenRoboImage("src/test/screenshots/$name.png")
+        captureScreenRoboImage("src/test/screenshots/$name.png", options)
     }
 
     private fun openWhatsApp() {
@@ -159,7 +162,7 @@ class ScreenshotTest {
             }
             canvas.restore()
         }
-        sheet.captureRoboImage("src/test/screenshots/app_icon.png")
+        sheet.captureRoboImage("src/test/screenshots/app_icon.png", options)
     }
 
     @Test fun `settings light`() = settings(ThemeMode.LIGHT)
@@ -232,7 +235,7 @@ class ScreenshotTest {
             val y = 24f + i / 4 * 216
             canvas.drawBitmap(themed(source.toBitmap(192, 192), part("iconback_${i % 8 + 1}"), mask, upon), x, y, null)
         }
-        sheet.captureRoboImage("src/test/screenshots/masks.png")
+        sheet.captureRoboImage("src/test/screenshots/masks.png", options)
     }
 
     private fun themed(icon: Bitmap, back: Bitmap, mask: Bitmap, upon: Bitmap): Bitmap {

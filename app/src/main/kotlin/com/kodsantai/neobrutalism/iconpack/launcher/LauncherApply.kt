@@ -28,7 +28,7 @@ fun Context.supportedLaunchers(): List<InstalledLauncher> = packageManager.query
     .map { installedLauncher(it.packageName, it.applicationInfo.loadLabel(packageManager).toString()) }
     .filter { it.support != null }
 
-private fun installedLauncher(packageName: String, label: String): InstalledLauncher {
+fun installedLauncher(packageName: String, label: String): InstalledLauncher {
     val support = Launchers.find(packageName, Build.VERSION.SDK_INT)
     return InstalledLauncher(packageName, label.ifBlank { support?.name ?: packageName }, support)
 }

@@ -1,6 +1,7 @@
 package com.kodsantai.neobrutalism.iconpack.ui.nb
 
-import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -21,59 +22,113 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.kodsantai.neobrutalism.iconpack.ui.theme.NbTheme
 import com.kodsantai.neobrutalism.iconpack.ui.theme.NbType
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 private val THUMB_HEIGHT = 56.dp
 
-/** A draggable thumb with a bubble naming the section under it. TalkBack users scroll the grid itself instead. */
+/**
+ * Adds a draggable thumb to the grid in [content], with a bubble naming the section under it. TalkBack users
+ * scroll the grid itself instead.
+ *
+ * The touch target is wider than the thumb and overlaps the last column. So the gesture is watched from here,
+ * above the grid: a drag that starts on the thumb is taken before the grid sees it, and a tap is left alone.
+ */
 @Composable
-fun NbFastScroller(state: LazyGridState, itemCount: Int, labelAt: (Int) -> String, modifier: Modifier = Modifier) {
+fun NbFastScroller(
+    state: LazyGridState,
+    itemCount: Int,
+    labelAt: (Int) -> String,
+    bottomPadding: Dp,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
     val scrollable by remember(state) {
         derivedStateOf {
             val info = state.layoutInfo
             info.totalItemsCount > info.visibleItemsInfo.size * 2 && info.visibleItemsInfo.isNotEmpty()
         }
     }
-    if (!scrollable) return
-
-    val colors = NbTheme.colors
     var dragged by remember { mutableStateOf<Float?>(null) }
-    BoxWithConstraints(modifier.fillMaxHeight().width(28.dp).clearAndSetSemantics {}) {
-        val track = with(LocalDensity.current) { (maxHeight - THUMB_HEIGHT).toPx() }.coerceAtLeast(1f)
-        // Read in the layout phase only, so scrolling doesn't recompose.
-        val position = {
-            dragged ?: state.layoutInfo.let { info ->
-                val last = (info.totalItemsCount - info.visibleItemsInfo.size).coerceAtLeast(1)
-                (state.firstVisibleItemIndex.toFloat() / last).coerceIn(0f, 1f)
-            }
+    // Only read while laying out or handling touches, so scrolling doesn't recompose.
+    val position = {
+        dragged ?: state.layoutInfo.let { info ->
+            val last = (info.totalItemsCount - info.visibleItemsInfo.size).coerceAtLeast(1)
+            (state.firstVisibleItemIndex.toFloat() / last).coerceIn(0f, 1f)
         }
+    }
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+
+    Box(
+        modifier.pointerInput(state, bottomPadding, rtl) {
+            awaitEachGesture {
+                val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                val track = (size.height - (bottomPadding + THUMB_HEIGHT).toPx()).coerceAtLeast(1f)
+                val top = position() * track
+                val fromEdge = if (rtl) down.position.x else size.width - down.position.x
+                val onThumb = fromEdge <= NbDimens.minTouch.toPx() && down.position.y in top..top + THUMB_HEIGHT.toPx()
+                if (!scrollable || !onThumb) return@awaitEachGesture
+
+                var moved = 0f
+                try {
+                    while (true) {
+                        val change = awaitPointerEvent(PointerEventPass.Initial).changes.find { it.id == down.id }
+                        if (change == null || !change.pressed) break
+                        val amount = change.positionChange().y
+                        moved += amount
+                        if (dragged == null && abs(moved) <= viewConfiguration.touchSlop) continue
+                        change.consume()
+                        val next = (position() + amount / track).coerceIn(0f, 1f)
+                        dragged = next
+                        val last = (state.layoutInfo.totalItemsCount - 1).coerceAtLeast(0)
+                        state.requestScrollToItem((next * last).roundToInt())
+                    }
+                } finally {
+                    dragged = null
+                }
+            }
+        },
+    ) {
+        content()
+        if (scrollable) {
+            Thumb(
+                position, dragged, itemCount, labelAt,
+                Modifier.align(Alignment.TopEnd).padding(bottom = bottomPadding),
+            )
+        }
+    }
+}
+
+@Composable
+private fun Thumb(
+    position: () -> Float,
+    dragged: Float?,
+    itemCount: Int,
+    labelAt: (Int) -> String,
+    modifier: Modifier,
+) {
+    val colors = NbTheme.colors
+    BoxWithConstraints(modifier.fillMaxHeight().width(NbDimens.minTouch).clearAndSetSemantics {}) {
+        val track = with(LocalDensity.current) { (maxHeight - THUMB_HEIGHT).toPx() }.coerceAtLeast(1f)
         Box(
             Modifier
                 .align(Alignment.TopEnd)
                 .offset { IntOffset(0, (position() * track).roundToInt()) }
                 .systemGestureExclusion()
-                .size(width = 28.dp, height = THUMB_HEIGHT)
-                .pointerInput(state, track) {
-                    detectVerticalDragGestures(
-                        onDragStart = { dragged = position() },
-                        onDragEnd = { dragged = null },
-                        onDragCancel = { dragged = null },
-                    ) { change, amount ->
-                        change.consume()
-                        val next = ((dragged ?: position()) + amount / track).coerceIn(0f, 1f)
-                        dragged = next
-                        val last = state.layoutInfo.totalItemsCount - 1
-                        state.requestScrollToItem((next * last).roundToInt().coerceAtLeast(0))
-                    }
-                },
+                .size(width = NbDimens.minTouch, height = THUMB_HEIGHT),
             contentAlignment = Alignment.CenterEnd,
         ) {
             NbSurface(
@@ -84,25 +139,23 @@ fun NbFastScroller(state: LazyGridState, itemCount: Int, labelAt: (Int) -> Strin
                 shadow = NbDimens.chipShadow,
             ) {}
         }
-        dragged?.let { at ->
-            val text = labelAt((at * (itemCount - 1)).roundToInt())
-            if (text.isNotEmpty()) {
-                Box(
-                    Modifier
-                        .align(Alignment.TopEnd)
-                        .offset { IntOffset(-36.dp.roundToPx(), (at * track).roundToInt()) }
-                        .wrapContentWidth(Alignment.End, unbounded = true),
-                ) {
-                    NbSurface(color = colors.primary) {
-                        Text(
-                            text,
-                            Modifier.padding(horizontal = 16.dp, vertical = 10.dp).widthIn(max = 200.dp),
-                            style = NbType.heading,
-                            color = colors.onColour,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
+        val text = dragged?.let { labelAt((it * (itemCount - 1)).roundToInt()) }.orEmpty()
+        if (text.isNotEmpty()) {
+            Box(
+                Modifier
+                    .align(Alignment.TopEnd)
+                    .offset { IntOffset(-36.dp.roundToPx(), (position() * track).roundToInt()) }
+                    .wrapContentWidth(Alignment.End, unbounded = true),
+            ) {
+                NbSurface(color = colors.primary) {
+                    Text(
+                        text,
+                        Modifier.padding(horizontal = 16.dp, vertical = 10.dp).widthIn(max = 200.dp),
+                        style = NbType.heading,
+                        color = colors.onColour,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             }
         }

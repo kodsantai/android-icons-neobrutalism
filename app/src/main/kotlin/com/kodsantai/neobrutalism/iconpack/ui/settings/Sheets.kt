@@ -137,27 +137,32 @@ fun LaunchersSheet(
     }
 }
 
-/**
- * @param onSend false when there is no mail app
- */
+enum class SendResult { SENT, NO_MAIL_APP, FAILED }
+
 @Composable
 fun RequestSheet(
     apps: List<InstalledApp>,
     email: String,
     loadIcon: suspend (Component, Int) -> ImageBitmap?,
-    onSend: suspend (List<InstalledApp>) -> Boolean,
+    onSend: suspend (List<InstalledApp>) -> SendResult,
     onCopy: (List<InstalledApp>) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val colors = NbTheme.colors
-    var selected by remember(apps) { mutableStateOf(apps.take(MAX_REQUEST_APPS).map { it.component }.toSet()) }
+    // Components as text, or null until the user changes the default choice of the first apps.
+    var picked by rememberSaveable { mutableStateOf<Set<String>?>(null) }
     var sending by remember { mutableStateOf<List<InstalledApp>?>(null) }
     var noMailApp by rememberSaveable { mutableStateOf(false) }
-    val chosen = apps.filter { it.component in selected }
+    val chosen = picked?.let { names -> apps.filter { it.component.toString() in names } } ?: apps.take(MAX_REQUEST_APPS)
+    val selected = chosen.map { it.component.toString() }.toSet()
 
     LaunchedEffect(sending) {
         val batch = sending ?: return@LaunchedEffect
-        if (onSend(batch)) onDismiss() else noMailApp = true
+        when (onSend(batch)) {
+            SendResult.SENT -> onDismiss()
+            SendResult.NO_MAIL_APP -> noMailApp = true
+            SendResult.FAILED -> Unit
+        }
         sending = null
     }
 
@@ -174,9 +179,10 @@ fun RequestSheet(
                 }
             }
             items(apps, key = { it.component.toString() }) { app ->
-                val on = app.component in selected
+                val component = app.component.toString()
+                val on = component in selected
                 RequestRow(app, on, enabled = on || selected.size < MAX_REQUEST_APPS, loadIcon) {
-                    selected = if (on) selected - app.component else selected + app.component
+                    picked = if (on) selected - component else selected + component
                 }
             }
         }

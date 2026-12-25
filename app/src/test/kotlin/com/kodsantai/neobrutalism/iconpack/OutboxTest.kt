@@ -9,9 +9,11 @@ import com.kodsantai.neobrutalism.iconpack.data.InstalledApp
 import com.kodsantai.neobrutalism.iconpack.launcher.problemIntent
 import com.kodsantai.neobrutalism.iconpack.launcher.requestIntent
 import com.kodsantai.neobrutalism.iconpack.launcher.shareIntent
+import java.io.File
 import java.util.zip.ZipInputStream
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -53,6 +55,22 @@ class OutboxTest {
         assertEquals("image/png", send.type)
         val bitmap = testApp.contentResolver.openInputStream(send.stream())!!.use(BitmapFactory::decodeStream)
         assertEquals(512, bitmap.width)
+    }
+
+    @Test fun `a new export keeps recent ones and drops day-old ones`() = runBlocking {
+        val icon = testApp.catalog.catalog().icon("whatsapp")!!
+        val bitmap = testApp.iconLoader.export(icon.drawable, 64)!!
+        val folder = File(testApp.cacheDir, "share")
+        testApp.shareIntent(icon, bitmap)
+        val first = folder.listFiles()!!.single()
+        testApp.shareIntent(icon, bitmap)
+        assertEquals(2, folder.listFiles()!!.size)
+        assertTrue(File(first, "whatsapp.png").length() > 0)
+
+        first.setLastModified(System.currentTimeMillis() - 25 * 60 * 60 * 1000L)
+        testApp.shareIntent(icon, bitmap)
+        assertFalse(first.exists())
+        assertEquals(2, folder.listFiles()!!.size)
     }
 
     @Test fun `problem report names the icon and the app`() = runBlocking {

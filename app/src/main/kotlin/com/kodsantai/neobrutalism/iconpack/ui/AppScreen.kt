@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
@@ -27,15 +29,20 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -53,6 +60,7 @@ import com.kodsantai.neobrutalism.iconpack.launcher.REQUEST_ICON_SIZE
 import com.kodsantai.neobrutalism.iconpack.launcher.SHARE_SIZE
 import com.kodsantai.neobrutalism.iconpack.launcher.applyTo
 import com.kodsantai.neobrutalism.iconpack.launcher.contactIntent
+import com.kodsantai.neobrutalism.iconpack.launcher.installedLauncher
 import com.kodsantai.neobrutalism.iconpack.launcher.openLauncher
 import com.kodsantai.neobrutalism.iconpack.launcher.problemIntent
 import com.kodsantai.neobrutalism.iconpack.launcher.requestIntent
@@ -70,11 +78,13 @@ import com.kodsantai.neobrutalism.iconpack.ui.settings.ApplyStepsSheet
 import com.kodsantai.neobrutalism.iconpack.ui.settings.LaunchersSheet
 import com.kodsantai.neobrutalism.iconpack.ui.settings.LicencesSheet
 import com.kodsantai.neobrutalism.iconpack.ui.settings.RequestSheet
+import com.kodsantai.neobrutalism.iconpack.ui.settings.SendResult
 import com.kodsantai.neobrutalism.iconpack.ui.settings.SettingsActions
 import com.kodsantai.neobrutalism.iconpack.ui.settings.SettingsScreen
 import com.kodsantai.neobrutalism.iconpack.ui.settings.WhatsNewSheet
 import com.kodsantai.neobrutalism.iconpack.ui.theme.NbTheme
 import com.kodsantai.neobrutalism.iconpack.ui.theme.NbType
+import java.io.IOException
 import kotlinx.coroutines.launch
 
 private sealed interface Sheet {
@@ -84,6 +94,22 @@ private sealed interface Sheet {
     data object WhatsNew : Sheet
     data object Licences : Sheet
 }
+
+/** The sheets without data of their own. They are saved by position. */
+private val plainSheets = listOf(Sheet.Launchers, Sheet.Request, Sheet.WhatsNew, Sheet.Licences)
+
+private val SheetSaver = listSaver<Sheet?, String>(
+    save = { sheet ->
+        when (sheet) {
+            null -> emptyList()
+            is Sheet.Steps -> listOf(sheet.launcher.packageName, sheet.launcher.label)
+            else -> listOf(plainSheets.indexOf(sheet).toString())
+        }
+    },
+    restore = { saved ->
+        if (saved.size == 2) Sheet.Steps(installedLauncher(saved[0], saved[1])) else plainSheets[saved[0].toInt()]
+    },
+)
 
 private fun Context.copy(text: String) =
     getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(null, text))
@@ -96,13 +122,15 @@ fun AppScreen(vm: MainViewModel, onPick: ((IconEntry) -> Unit)?) {
     val scope = rememberCoroutineScope()
     val selectedTab by vm.tab.collectAsStateWithLifecycle()
     val tab = if (onPick != null) Tab.ICONS else selectedTab
-    var sheet by remember { mutableStateOf<Sheet?>(null) }
+    var sheet by rememberSaveable(stateSaver = SheetSaver) { mutableStateOf(null) }
     val gridState = rememberLazyGridState()
     val settingsState = rememberLazyListState()
 
     fun start(intent: Intent) {
         if (!context.tryStart(intent)) Toast.makeText(context, R.string.no_app, Toast.LENGTH_SHORT).show()
     }
+
+    fun exportFailed() = Toast.makeText(context, R.string.export_failed, Toast.LENGTH_LONG).show()
 
     fun apply(launcher: InstalledLauncher) {
         sheet = if (context.applyTo(launcher)) null else Sheet.Steps(launcher)
@@ -111,11 +139,17 @@ fun AppScreen(vm: MainViewModel, onPick: ((IconEntry) -> Unit)?) {
     CompositionLocalProvider(LocalIconLoader provides app.iconLoader) {
         Box(Modifier.fillMaxSize().background(NbTheme.colors.background)) {
             val navBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-            val bottomPadding = navBar + if (onPick == null) 104.dp else 16.dp
+            // The keyboard covers the system bar and our navigation, so neither needs room while it is up.
+            val typing by rememberKeyboardVisible()
+            val bottomPadding = when {
+                typing -> 16.dp
+                onPick != null -> navBar + 16.dp
+                else -> navBar + 104.dp
+            }
             Column(
                 Modifier.windowInsetsPadding(
                     WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
-                ),
+                ).then(if (typing) Modifier.imePadding() else Modifier),
             ) {
                 if (onPick != null) PickerBar()
                 when (tab) {
@@ -170,7 +204,12 @@ fun AppScreen(vm: MainViewModel, onPick: ((IconEntry) -> Unit)?) {
                     copyName = { context.copy(icon.drawable) },
                     share = {
                         scope.launch {
-                            app.iconLoader.export(icon.drawable, SHARE_SIZE)?.let { start(context.shareIntent(icon, it)) }
+                            val bitmap = app.iconLoader.export(icon.drawable, SHARE_SIZE) ?: return@launch
+                            try {
+                                start(context.shareIntent(icon, bitmap))
+                            } catch (_: IOException) {
+                                exportFailed()
+                            }
                         }
                     },
                     report = vm.config.supportEmail?.let {
@@ -199,9 +238,13 @@ fun AppScreen(vm: MainViewModel, onPick: ((IconEntry) -> Unit)?) {
                     email = email,
                     loadIcon = { component, size -> app.installedApps.icon(component, size)?.asImageBitmap() },
                     onSend = { apps ->
-                        context.tryStart(
-                            context.requestIntent(email, apps) { app.installedApps.icon(it, REQUEST_ICON_SIZE) },
-                        )
+                        try {
+                            val mail = context.requestIntent(email, apps) { app.installedApps.icon(it, REQUEST_ICON_SIZE) }
+                            if (context.tryStart(mail)) SendResult.SENT else SendResult.NO_MAIL_APP
+                        } catch (_: IOException) {
+                            exportFailed()
+                            SendResult.FAILED
+                        }
                     },
                     onCopy = {
                         context.copy(requestText(it))
@@ -213,6 +256,17 @@ fun AppScreen(vm: MainViewModel, onPick: ((IconEntry) -> Unit)?) {
             Sheet.WhatsNew -> WhatsNewSheet(app, close)
             Sheet.Licences -> LicencesSheet(app, close)
         }
+    }
+}
+
+/** Changes only when the keyboard opens or closes, not on every frame of its animation. */
+@Composable
+private fun rememberKeyboardVisible(): State<Boolean> {
+    val keyboard = WindowInsets.ime
+    val bars = WindowInsets.navigationBars
+    val density = LocalDensity.current
+    return remember(keyboard, bars, density) {
+        derivedStateOf { keyboard.getBottom(density) > bars.getBottom(density) }
     }
 }
 

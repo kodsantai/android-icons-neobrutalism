@@ -35,5 +35,7 @@ Needs JDK 21 and the Android SDK (platform 37).
    `~/.gradle/gradle.properties`. Without them the release build is signed with the debug key and its version
    ends in `-debug-signed`. Google Play rejects that build.
 4. Try the release build on Nova, Lawnchair, Smart Launcher and Niagara.
+5. Tag the released commit `vX.Y.Z` and push the tag. Launchers save icon names, and `tools/icons/check.py` compares
+   with the latest tag to make sure no released name disappears. Without the tag it can't check.
 
 Third-party material is listed in [LICENSE-THIRD-PARTY.md](LICENSE-THIRD-PARTY.md).

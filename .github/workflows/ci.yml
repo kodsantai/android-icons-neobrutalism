@@ -27,8 +27,12 @@ jobs:
           cache: pip
           cache-dependency-path: tools/icons/requirements.txt
       - run: pip install -r tools/icons/requirements.txt
-      - run: python tools/icons/check.py
-      - run: python -m unittest discover tools/icons
+      - run: python3 tools/icons/check.py
+      - run: python3 -m unittest discover tools/icons
+      - name: Generated data is up to date
+        run: |
+          python3 tools/icons/build.py --only-data
+          git diff --exit-code
 
   app:
     runs-on: ubuntu-latest
@@ -40,7 +44,10 @@ jobs:
           distribution: temurin
           java-version: "21"
       - uses: gradle/actions/setup-gradle@v6
-      - run: ./gradlew :core:test :app:testDebugUnitTest :app:lintDebug --continue
+      - run: ./gradlew :core:test :app:testDebugUnitTest :app:lintDebug --continue -Proborazzi=verify
+      - run: ./gradlew :app:assembleRelease :app:bundleRelease
+      - name: Release APK still has every icon by name
+        run: python3 .github/scripts/check_release_apk.py app/build/outputs/apk/release/app-release.apk
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
@@ -48,3 +55,4 @@ jobs:
           path: |
             core/build/reports
             app/build/reports
+            app/build/outputs/roborazzi

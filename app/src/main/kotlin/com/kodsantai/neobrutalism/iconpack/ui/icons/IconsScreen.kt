@@ -95,17 +95,14 @@ fun IconsScreen(
             when {
                 icons == null -> Unit
                 icons.isEmpty() -> Empty(state, favorites.isNotEmpty(), vm, Modifier.align(Alignment.Center).padding(bottom = bottomPadding))
-                else -> {
-                    IconGrid(icons, gridState, bottomPadding, onClick, onLongClick)
-                    NbFastScroller(
-                        gridState,
-                        itemCount = icons.size,
-                        labelAt = { index ->
-                            icons.getOrNull(index)?.let { catalog.sectionLabel(it, state.browse.sort) }.orEmpty()
-                        },
-                        Modifier.align(Alignment.TopEnd).padding(bottom = bottomPadding),
-                    )
-                }
+                else -> NbFastScroller(
+                    gridState,
+                    itemCount = icons.size,
+                    labelAt = { index ->
+                        icons.getOrNull(index)?.let { catalog.sectionLabel(it, state.browse.sort) }.orEmpty()
+                    },
+                    bottomPadding = bottomPadding,
+                ) { IconGrid(icons, gridState, bottomPadding, onClick, onLongClick) }
             }
         }
     }

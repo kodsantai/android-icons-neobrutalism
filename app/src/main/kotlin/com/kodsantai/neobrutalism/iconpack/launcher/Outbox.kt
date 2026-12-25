@@ -17,7 +17,10 @@ import com.kodsantai.neobrutalism.iconpack.core.nameRequests
 import com.kodsantai.neobrutalism.iconpack.core.requestAppFilter
 import com.kodsantai.neobrutalism.iconpack.data.InstalledApp
 import java.io.File
+import java.io.IOException
 import java.io.OutputStream
+import java.nio.file.Files
+import java.util.concurrent.TimeUnit
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 import kotlinx.coroutines.Dispatchers
@@ -28,17 +31,27 @@ const val REQUEST_ICON_SIZE = 192
 
 private fun Context.uriFor(file: File): Uri = FileProvider.getUriForFile(this, "$packageName.files", file)
 
-/** An empty folder in the cache, so old exports don't pile up. */
-private fun Context.freshCacheDir(name: String) = File(cacheDir, name).apply {
-    deleteRecursively()
-    mkdirs()
+private val KEEP_EXPORTS_MS = TimeUnit.DAYS.toMillis(1)
+
+/** A new folder for one export. Another app may still be reading the last one, so only day-old exports go. */
+private fun Context.newExportDir(name: String): File {
+    val parent = File(cacheDir, name)
+    parent.listFiles()?.forEach {
+        if (System.currentTimeMillis() - it.lastModified() > KEEP_EXPORTS_MS) it.deleteRecursively()
+    }
+    Files.createDirectories(parent.toPath())
+    return Files.createTempDirectory(parent.toPath(), "").toFile()
 }
 
-private fun Bitmap.writePng(out: OutputStream) = compress(Bitmap.CompressFormat.PNG, 100, out)
+private fun Bitmap.writePng(out: OutputStream) {
+    // compress() swallows write errors and only returns false.
+    if (!compress(Bitmap.CompressFormat.PNG, 100, out)) throw IOException("Could not write PNG")
+}
 
+/** @throws IOException when the picture can't be saved, for example because the storage is full */
 suspend fun Context.shareIntent(icon: IconEntry, bitmap: Bitmap): Intent {
     val file = withContext(Dispatchers.IO) {
-        File(freshCacheDir("share"), "${icon.drawable}.png").apply { outputStream().use(bitmap::writePng) }
+        File(newExportDir("share"), "${icon.drawable}.png").apply { outputStream().use(bitmap::writePng) }
     }
     val uri = uriFor(file)
     val send = Intent(Intent.ACTION_SEND)
@@ -79,6 +92,8 @@ fun requestText(apps: List<InstalledApp>) = apps.joinToString("\n") { "${it.labe
 /**
  * An email with a zip of an appfilter.xml and one PNG per app. Only mail apps can open it, because the
  * selector asks for `mailto:` while the intent itself carries the attachment.
+ *
+ * @throws IOException when the zip can't be saved, for example because the storage is full
  */
 suspend fun Context.requestIntent(
     email: String,
@@ -88,7 +103,7 @@ suspend fun Context.requestIntent(
     val chosen = apps.take(MAX_REQUEST_APPS)
     val named = nameRequests(chosen.map { RequestedApp(it.label, it.component) })
     val zip = withContext(Dispatchers.IO) {
-        File(freshCacheDir("request"), "icon_request.zip").also { file ->
+        File(newExportDir("request"), "icon_request.zip").also { file ->
             ZipOutputStream(file.outputStream().buffered()).use { out ->
                 out.putNextEntry(ZipEntry("appfilter.xml"))
                 out.write(requestAppFilter(named).toByteArray())
