@@ -1,0 +1,56 @@
+package com.kodsantai.neobrutalism.iconpack.core
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class CatalogTest {
+    private val meta = sequenceOf("schema\t1", "version\t1.1.0", "date\t2026-12-25", "iconCount\t3", "newCount\t1")
+
+    private fun parse(vararg rows: String) = Catalog.parse(rows.asSequence(), sequenceOf("social\tSocial\t2"), meta)
+
+    @Test fun `parses every field`() {
+        val icon = parse("whatsapp\tWhatsApp\tsocial\t1.0.0\tWA|WhatsApp Messenger").icons.single()
+        assertEquals("whatsapp", icon.drawable)
+        assertEquals("WhatsApp", icon.name)
+        assertEquals("social", icon.categoryId)
+        assertEquals("1.0.0", icon.addedVersion)
+        assertEquals(listOf("WA", "WhatsApp Messenger"), icon.aliases)
+    }
+
+    @Test fun `aliases may be empty or missing`() {
+        val catalog = parse("a\tA\tsocial\t1.0.0\t", "b\tB\tsocial\t1.0.0")
+        assertEquals(listOf(emptyList<String>(), emptyList()), catalog.icons.map { it.aliases })
+    }
+
+    @Test fun `malformed rows are skipped and keep later indexes stable`() {
+        val catalog = parse("a\tA\tsocial\t1.0.0\t", "broken", "", "\tNo drawable\tsocial\t1.0.0\t", "b\tB\tsocial\t1.0.0\t")
+        assertEquals(listOf(0, 4), catalog.icons.map { it.index })
+        assertEquals("b", catalog.icon(4)?.drawable)
+        assertNull(catalog.icon(1))
+    }
+
+    @Test fun `malformed and empty categories are skipped`() {
+        val categories = sequenceOf("social\tSocial\t2", "bad", "x\tX\tmany", "misc\tMisc\t0")
+        assertEquals(listOf("social"), Catalog.parse(emptySequence(), categories, meta).categories.map { it.id })
+    }
+
+    @Test fun `reads meta`() {
+        assertEquals(Meta("1.1.0", "2026-12-25", 3, 1), parse().meta)
+    }
+
+    @Test fun `broken meta falls back to counting`() {
+        val catalog = Catalog.parse(
+            sequenceOf("a\tA\tsocial\t1.0.0\t"), emptySequence(), sequenceOf("version\t1.0.0", "iconCount\toops", "junk"),
+        )
+        assertEquals(Meta("1.0.0", "", 1, 1), catalog.meta)
+    }
+
+    @Test fun `latest is hidden when everything or nothing is new`() {
+        assertFalse(Meta("1.0.0", "", 10, 10).showLatest)
+        assertFalse(Meta("1.0.1", "", 10, 0).showLatest)
+        assertTrue(Meta("1.1.0", "", 10, 3).showLatest)
+    }
+}
