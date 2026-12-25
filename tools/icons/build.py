@@ -190,7 +190,7 @@ def main():
     tsv("catalog.tsv", [(d, clean(icons[d][0]), icons[d][1], versions[d], "|".join(map(clean, icons[d][2]))) for d in order])
     count = Counter(c for _, c, _ in icons.values())
     tsv("categories.tsv", [(c, TITLES[c], count[c]) for c in ORDER if count[c]])
-    comps = sorted((p, c, rename(d)) for p, c, d, _ in items if rename(d) in index)
+    comps = sorted((p, c, rename(d)) for p, c, d, _ in items if rename(d) in index and "." in p)   # upstream lists letters as fake packages
     short = lambda p, c: c[len(p):] if c.startswith(p + ".") else c
     tsv("components.tsv", [(p, short(p, c), index[d]) for p, c, d in comps])
     old = OUT / "assets" / "meta.tsv"
