@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Neo Brutalism Icon Pack</string>
+
+    <!-- Navigation and general -->
+    <string name="tab_icons">Icons</string>
+    <string name="tab_settings">Settings</string>
+    <string name="close">Close</string>
+    <plurals name="icon_count">
+        <item quantity="one">%,d icon</item>
+        <item quantity="other">%,d icons</item>
+    </plurals>
+
+    <!-- Icons tab -->
+    <string name="search_hint">Search icons</string>
+    <string name="search_clear">Clear search</string>
+    <string name="filter_favorites">Favourites</string>
+    <string name="filter_all">All</string>
+    <string name="filter_latest">Latest</string>
+    <string name="my_apps">My apps</string>
+    <string name="sort_label">Sort: %s</string>
+    <string name="sort_default">Default</string>
+    <string name="sort_name">A–Z</string>
+    <string name="icon_cell">%s, icon</string>
+    <string name="empty_favorites_title">No favourites yet</string>
+    <string name="empty_favorites_body">Open an icon and tap the heart to keep it here.</string>
+    <string name="empty_favorites_action">Browse all icons</string>
+    <string name="empty_search_title">Nothing found</string>
+    <string name="empty_search_body">No icon matches “%s” here.</string>
+    <string name="empty_my_apps_title">No matches on this phone</string>
+    <string name="empty_my_apps_body">None of your installed apps has an icon in this list.</string>
+    <string name="empty_my_apps_action">Turn off My apps</string>
+    <string name="empty_filter_title">No icons here</string>
+    <string name="empty_filter_body">This list is empty in this version.</string>
+    <string name="picker_title">Pick an icon</string>
+    <string name="picker_cancel">Cancel</string>
+    <string name="picker_preview">Preview</string>
+    <string name="picker_use">Use this icon</string>
+
+    <!-- Icon dialog -->
+    <string name="favorite">Favourite</string>
+    <string name="previous_icon">Previous icon</string>
+    <string name="next_icon">Next icon</string>
+    <string name="preview_light">Light</string>
+    <string name="preview_dark">Dark</string>
+    <string name="preview_wallpaper">Wallpaper</string>
+    <string name="copy_name">Copy name</string>
+    <string name="copied">Copied</string>
+    <string name="share_icon">Share icon</string>
+    <string name="report_problem">Report a problem</string>
+
+    <!-- Settings: header, apply and progress -->
+    <plurals name="new_count">
+        <item quantity="one">%,d new icon</item>
+        <item quantity="other">%,d new icons</item>
+    </plurals>
+    <string name="apply_to">Apply to %s</string>
+    <string name="apply_how">How to apply on %s</string>
+    <string name="apply_choose">Choose a launcher</string>
+    <string name="themed_percent">%d%% themed</string>
+    <string name="themed_count">%1$,d of %2$,d apps</string>
+    <string name="request_count">Request %,d</string>
+    <string name="themed_loading">Checking your apps</string>
+    <string name="themed_done">Every app on this phone has an icon.</string>
+    <string name="themed_missing">Ask for the missing ones and they can ship in an update.</string>
+
+    <!-- Settings: rows -->
+    <string name="whats_new">What’s new</string>
+    <string name="version">Version %s</string>
+    <string name="categories">Categories</string>
+    <string name="theme">Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="about">About</string>
+    <string name="contact">Contact support</string>
+    <string name="contact_body">Report a problem or ask a question</string>
+    <string name="privacy">Privacy policy</string>
+    <string name="privacy_body">This app has no internet access and collects nothing</string>
+    <string name="licences">Licences</string>
+    <string name="licences_body">Open source work this pack is built on</string>
+
+    <!-- Licences sheet -->
+    <string name="trademarks">All product names, logos and brands belong to their owners. This icon pack is not affiliated with or endorsed by any of them.</string>
+    <string name="licence_lawnicons">Lawnicons</string>
+    <string name="licence_lawnicons_body">Apache License 2.0. Most app glyphs and the app list come from Lawnicons. They were modified: recoloured, filled, outlined and placed on tiles.</string>
+    <string name="licence_simple_icons">Simple Icons</string>
+    <string name="licence_simple_icons_body">Brand colour values only, CC0 1.0. No Simple Icons artwork is used.</string>
+    <string name="licence_font">Space Grotesk</string>
+    <string name="licence_font_body">SIL Open Font License 1.1. Copyright 2020 The Space Grotesk Project Authors.</string>
+    <string name="licence_androidx">AndroidX, Jetpack Compose and Kotlin</string>
+    <string name="licence_androidx_body">Apache License 2.0.</string>
+    <string name="licence_read">Read the licence</string>
+    <string name="licence_hide">Hide the licence</string>
+
+    <!-- Apply sheets -->
+    <string name="apply_steps_title">Apply on %s</string>
+    <string name="apply_steps_body">Follow these steps in your launcher. Names can differ a little between versions.</string>
+    <string name="open_launcher">Open launcher</string>
+    <string name="launchers_title">Choose a launcher</string>
+    <string name="launchers_unsupported">%s doesn’t support icon packs. These launchers on your phone do:</string>
+    <string name="launchers_unknown">Pick the launcher you want to use:</string>
+    <string name="launchers_none">%s doesn’t support icon packs, and no launcher that does is installed.</string>
+    <string name="launchers_none_unknown">No launcher that supports icon packs is installed.</string>
+    <string name="launchers_try">Launchers that work with this pack include %s.</string>
+    <string-array name="steps_generic">
+        <item>Open your launcher’s settings.</item>
+        <item>Look for “Icon pack” or “Icons”, often under Appearance or Look and feel.</item>
+        <item>Choose “Neo Brutalism Icon Pack”.</item>
+    </string-array>
+    <string-array name="steps_home_settings">
+        <item>Touch and hold an empty spot on the home screen.</item>
+        <item>Tap “Home settings”, then “Icon pack”.</item>
+        <item>Choose “Neo Brutalism Icon Pack”.</item>
+    </string-array>
+    <string-array name="steps_kiss">
+        <item>Open KISS settings.</item>
+        <item>Tap “User interface”, then “Icon pack”.</item>
+        <item>Choose “Neo Brutalism Icon Pack”.</item>
+    </string-array>
+    <string-array name="steps_kvaesitso">
+        <item>Open Kvaesitso’s settings.</item>
+        <item>Tap “Grid &amp; icons”, then “Icon pack”.</item>
+        <item>Choose “Neo Brutalism Icon Pack”.</item>
+    </string-array>
+    <string-array name="steps_nothing">
+        <item>Open your phone’s Settings.</item>
+        <item>Tap “Customization”, then “Icon pack”.</item>
+        <item>Choose “Neo Brutalism Icon Pack”.</item>
+    </string-array>
+    <string-array name="steps_color_os">
+        <item>Touch and hold an empty spot on the home screen.</item>
+        <item>Tap “Icons”.</item>
+        <item>Swipe the row of styles to the left, past “Custom”.</item>
+        <item>Choose “Neo Brutalism Icon Pack”.</item>
+    </string-array>
+    <string-array name="steps_samsung">
+        <item>Install “Theme Park” by Samsung from the Galaxy Store and open it.</item>
+        <item>Tap “Icon”, then “Create new”.</item>
+        <item>Tap “Iconpack” and choose “Neo Brutalism Icon Pack”.</item>
+        <item>Save the theme and apply it. Repeat this after each update to get new icons.</item>
+    </string-array>
+
+    <!-- Icon request -->
+    <string name="request_title">Request icons</string>
+    <plurals name="request_body">
+        <item quantity="one">Pick up to %d app.</item>
+        <item quantity="other">Pick up to %d apps.</item>
+    </plurals>
+    <string name="request_privacy">The email contains the name, package and icon of the apps you select, and nothing else. You can check it before sending.</string>
+    <string name="request_send">Send %d by email</string>
+    <string name="request_copy">Copy list</string>
+    <string name="request_no_mail">No email app found. Copy the list and send it to %s.</string>
+    <string name="request_subject">Icon request: %d apps</string>
+
+    <!-- Emails -->
+    <string name="mail_problem_subject">Icon problem: %s</string>
+    <string name="mail_contact_subject">Neo Brutalism Icon Pack</string>
+    <string name="mail_problem_body">What is wrong with this icon?\n\n\n---\nIcon: %1$s\nApp: %2$s</string>
+    <string name="mail_not_installed">not installed</string>
+    <string name="mail_device">Version: %1$s\nDevice: %2$s\nAndroid: %3$s</string>
+    <string name="no_app">No app can do this.</string>
+</resources>
