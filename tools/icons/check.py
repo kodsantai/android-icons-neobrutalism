@@ -38,7 +38,7 @@ def check(out=OUT, previous=None, min_icons=MIN_APP_ICONS):
     for i in af.iter("item"):
         c = i.get("component")
         fail(c in seen, f"duplicate component: {c}")
-        fail(not re.fullmatch(r"ComponentInfo\{[\w.]+/[^.][\w.$-]+\}", c), f"malformed component: {c}")
+        fail(not re.fullmatch(r"ComponentInfo\{\w+(\.\w+)+/(?!\.)[\w.$-]+\}", c), f"malformed component: {c}")
         fail(i.get("drawable") not in files, f"appfilter points to missing {i.get('drawable')}")
         seen.add(c)
     masks = [v for t in ("iconback", "iconmask", "iconupon") for e in af.iter(t) for v in e.attrib.values()]
