@@ -57,7 +57,7 @@ fun Context.openLauncher(launcher: InstalledLauncher) {
     }
     val main = packageManager.getLaunchIntentForPackage(launcher.packageName)
     val homeScreen = Intent(home).setPackage(launcher.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    listOf(settings, main, homeScreen).any(::tryStart)
+    for (intent in listOf(settings, main, homeScreen)) if (tryStart(intent)) return
 }
 
 /** Starts an activity in another app. That app may be missing, or refuse us. */

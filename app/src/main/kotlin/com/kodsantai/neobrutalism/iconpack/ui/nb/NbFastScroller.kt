@@ -18,7 +18,6 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,7 +35,7 @@ private val THUMB_HEIGHT = 56.dp
 
 /** A draggable thumb with a bubble naming the section under it. TalkBack users scroll the grid itself instead. */
 @Composable
-fun NbFastScroller(state: LazyGridState, labelAt: (Int) -> String, modifier: Modifier = Modifier) {
+fun NbFastScroller(state: LazyGridState, itemCount: Int, labelAt: (Int) -> String, modifier: Modifier = Modifier) {
     val scrollable by remember(state) {
         derivedStateOf {
             val info = state.layoutInfo
@@ -46,7 +45,6 @@ fun NbFastScroller(state: LazyGridState, labelAt: (Int) -> String, modifier: Mod
     if (!scrollable) return
 
     val colors = NbTheme.colors
-    val label by rememberUpdatedState(labelAt)
     var dragged by remember { mutableStateOf<Float?>(null) }
     BoxWithConstraints(modifier.fillMaxHeight().width(28.dp).clearAndSetSemantics {}) {
         val track = with(LocalDensity.current) { (maxHeight - THUMB_HEIGHT).toPx() }.coerceAtLeast(1f)
@@ -87,8 +85,7 @@ fun NbFastScroller(state: LazyGridState, labelAt: (Int) -> String, modifier: Mod
             ) {}
         }
         dragged?.let { at ->
-            val last = (state.layoutInfo.totalItemsCount - 1).coerceAtLeast(0)
-            val text = label((at * last).roundToInt())
+            val text = labelAt((at * (itemCount - 1)).roundToInt())
             if (text.isNotEmpty()) {
                 Box(
                     Modifier

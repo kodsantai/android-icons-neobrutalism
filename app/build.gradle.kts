@@ -3,6 +3,9 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+// Set these in ~/.gradle/gradle.properties or as ORG_GRADLE_PROJECT_* variables, never in the repo.
+val keystore = providers.gradleProperty("RELEASE_KEYSTORE").orNull
+
 android {
     namespace = "com.kodsantai.neobrutalism.iconpack"
     compileSdk = 37
@@ -22,8 +25,26 @@ android {
         assets.directories.add("src/icons/assets")
     }
 
+    signingConfigs {
+        if (keystore != null) {
+            create("release") {
+                storeFile = file(keystore)
+                storePassword = providers.gradleProperty("RELEASE_KEYSTORE_PASSWORD").get()
+                keyAlias = providers.gradleProperty("RELEASE_KEY_ALIAS").get()
+                keyPassword = providers.gradleProperty("RELEASE_KEY_PASSWORD").get()
+            }
+        }
+    }
+
     buildTypes {
         release {
+            if (keystore != null) {
+                signingConfig = signingConfigs.getByName("release")
+            } else {
+                // NOT FOR PLAY: signed with the debug key so it can be installed for testing.
+                signingConfig = signingConfigs.getByName("debug")
+                versionNameSuffix = "-debug-signed"
+            }
             isMinifyEnabled = true
             // Launchers look icons up by name, so nothing in the code references them.
             isShrinkResources = false
@@ -36,11 +57,14 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    buildFeatures.compose = true
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
 
     lint {
         // 11k generated vectors are covered by the generator's own check and are looked up by name.
-        disable += listOf("UnusedResources", "IconMissingDensityFolder", "VectorPath")
+        disable += listOf("UnusedResources", "IconMissingDensityFolder", "VectorPath", "NotShrinkingResources")
     }
 
     testOptions.unitTests {

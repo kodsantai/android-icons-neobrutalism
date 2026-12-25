@@ -30,8 +30,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -39,6 +40,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -147,9 +150,14 @@ fun NbDialog(onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit)
 fun NbBottomSheet(title: String, onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     val colors = NbTheme.colors
     val shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
+    // Leaves the status bar and a strip of scrim to tap on, however long the content is.
+    val maxHeight = with(LocalDensity.current) { (LocalWindowInfo.current.containerSize.height * 0.9f).toDp() }
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        sheetState = rememberBottomSheetState(
+            initialValue = SheetValue.Hidden,
+            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+        ),
         shape = shape,
         containerColor = colors.background,
         contentColor = colors.text,
@@ -158,7 +166,7 @@ fun NbBottomSheet(title: String, onDismiss: () -> Unit, content: @Composable Col
         contentWindowInsets = { WindowInsets(0) },
     ) {
         Column(
-            Modifier.fillMaxWidth().border(NbDimens.border, colors.outline, shape)
+            Modifier.fillMaxWidth().heightIn(max = maxHeight).border(NbDimens.border, colors.outline, shape)
                 .navigationBarsPadding().padding(horizontal = 16.dp).padding(top = 12.dp, bottom = 20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -172,7 +180,7 @@ fun NbBottomSheet(title: String, onDismiss: () -> Unit, content: @Composable Col
     }
 }
 
-class NbNavItem(val label: String, @DrawableRes val icon: Int)
+class NbNavItem(val label: String, val icon: Int)
 
 /** A floating pill with every tab. The selected one has a fill and an outline. */
 @Composable
@@ -193,7 +201,7 @@ fun NbBottomNav(items: List<NbNavItem>, selected: Int, onSelect: (Int) -> Unit, 
                                 Modifier
                             },
                         )
-                        .selectable(current, role = Role.Tab) { onSelect(index) }
+                        .selectable(current, interactionSource = null, indication = null, role = Role.Tab) { onSelect(index) }
                         .padding(horizontal = 18.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically,

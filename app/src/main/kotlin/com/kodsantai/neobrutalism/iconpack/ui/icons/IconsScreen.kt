@@ -30,7 +30,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -93,11 +94,12 @@ fun IconsScreen(
             val icons = state.icons
             when {
                 icons == null -> Unit
-                icons.isEmpty() -> Empty(state, vm, Modifier.align(Alignment.Center).padding(bottom = bottomPadding))
+                icons.isEmpty() -> Empty(state, favorites.isNotEmpty(), vm, Modifier.align(Alignment.Center).padding(bottom = bottomPadding))
                 else -> {
                     IconGrid(icons, gridState, bottomPadding, onClick, onLongClick)
                     NbFastScroller(
                         gridState,
+                        itemCount = icons.size,
                         labelAt = { index ->
                             icons.getOrNull(index)?.let { catalog.sectionLabel(it, state.browse.sort) }.orEmpty()
                         },
@@ -197,7 +199,7 @@ private fun IconGrid(
     onClick: (IconEntry) -> Unit,
     onLongClick: ((IconEntry) -> Unit)?,
 ) {
-    val wide = LocalConfiguration.current.screenWidthDp >= 600
+    val wide = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() } >= 600.dp
     LazyVerticalGrid(
         columns = if (wide) GridCells.Adaptive(88.dp) else GridCells.Fixed(4),
         state = gridState,
@@ -230,10 +232,10 @@ private fun IconCell(icon: IconEntry, onClick: () -> Unit, onLongClick: (() -> U
         Column(
             Modifier.fillMaxWidth().padding(4.dp).clearAndSetSemantics { contentDescription = description },
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             NbIconTile(
-                icon.drawable, 64.dp,
+                icon.drawable, 74.dp,
                 Modifier.graphicsLayer {
                     translationX = 3.dp.toPx() * depth
                     translationY = 3.dp.toPx() * depth
@@ -252,7 +254,7 @@ private fun IconCell(icon: IconEntry, onClick: () -> Unit, onLongClick: (() -> U
 }
 
 @Composable
-private fun Empty(state: IconsState, vm: MainViewModel, modifier: Modifier) {
+private fun Empty(state: IconsState, hasFavorites: Boolean, vm: MainViewModel, modifier: Modifier) {
     val browse = state.browse
     when {
         state.query.isNotBlank() -> NbEmptyState(
@@ -262,7 +264,7 @@ private fun Empty(state: IconsState, vm: MainViewModel, modifier: Modifier) {
             action = stringResource(R.string.search_clear),
             onAction = { vm.search("") },
         )
-        browse.filter == IconFilter.Favorites && vm.prefs.favorites.value.isEmpty() -> NbEmptyState(
+        browse.filter == IconFilter.Favorites && !hasFavorites -> NbEmptyState(
             stringResource(R.string.empty_favorites_title),
             stringResource(R.string.empty_favorites_body),
             modifier,

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Neo Brutalism Icon Pack</string>
 
     <!-- Navigation and general -->
@@ -58,7 +58,7 @@
     <string name="apply_how">How to apply on %s</string>
     <string name="apply_choose">Choose a launcher</string>
     <string name="themed_percent">%d%% themed</string>
-    <string name="themed_count">%1$,d of %2$,d apps</string>
+    <string name="themed_count" tools:ignore="PluralsCandidate">%1$,d of %2$,d apps</string>
     <string name="request_count">Request %,d</string>
     <string name="themed_loading">Checking your apps</string>
     <string name="themed_done">Every app on this phone has an icon.</string>
@@ -151,7 +151,10 @@
     <string name="request_send">Send %d by email</string>
     <string name="request_copy">Copy list</string>
     <string name="request_no_mail">No email app found. Copy the list and send it to %s.</string>
-    <string name="request_subject">Icon request: %d apps</string>
+    <plurals name="request_subject">
+        <item quantity="one">Icon request: %d app</item>
+        <item quantity="other">Icon request: %d apps</item>
+    </plurals>
 
     <!-- Emails -->
     <string name="mail_problem_subject">Icon problem: %s</string>

@@ -16,6 +16,7 @@ import com.kodsantai.neobrutalism.iconpack.core.IconFilter
 import com.kodsantai.neobrutalism.iconpack.core.IconSort
 import com.kodsantai.neobrutalism.iconpack.core.browse
 import com.kodsantai.neobrutalism.iconpack.data.InstalledApp
+import com.kodsantai.neobrutalism.iconpack.data.sampleIcons
 import com.kodsantai.neobrutalism.iconpack.launcher.InstalledLauncher
 import com.kodsantai.neobrutalism.iconpack.launcher.defaultLauncher
 import com.kodsantai.neobrutalism.iconpack.launcher.supportedLaunchers
@@ -122,8 +123,8 @@ class MainViewModel(app: Application, private val saved: SavedStateHandle) : And
 
     val categories: StateFlow<List<CategorySample>> = catalog.filterNotNull().mapLatest { catalog ->
         val byCategory = catalog.icons.groupBy { it.categoryId }
-        catalog.categories.map { CategorySample(it, byCategory[it.id].orEmpty().take(3)) }
-    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+        catalog.categories.map { CategorySample(it, sampleIcons(byCategory[it.id].orEmpty())) }
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     init {
         viewModelScope.launch { _catalog.value = graph.catalog.catalog() }

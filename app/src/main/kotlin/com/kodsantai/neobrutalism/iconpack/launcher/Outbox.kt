@@ -104,7 +104,7 @@ suspend fun Context.requestIntent(
     val send = Intent(Intent.ACTION_SEND)
         .setType("application/zip")
         .putExtra(Intent.EXTRA_EMAIL, arrayOf(email))
-        .putExtra(Intent.EXTRA_SUBJECT, getString(R.string.request_subject, chosen.size))
+        .putExtra(Intent.EXTRA_SUBJECT, resources.getQuantityString(R.plurals.request_subject, chosen.size, chosen.size))
         .putExtra(Intent.EXTRA_TEXT, requestText(chosen))
         .putExtra(Intent.EXTRA_STREAM, uri)
         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)

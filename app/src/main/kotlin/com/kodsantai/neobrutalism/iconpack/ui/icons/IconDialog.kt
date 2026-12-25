@@ -103,7 +103,7 @@ fun IconDialog(preview: Preview, favorite: Boolean, background: PreviewBackgroun
                 R.drawable.nb_ic_chevron_left, stringResource(R.string.previous_icon),
                 onClick = { actions.move(-1) }, enabled = preview.hasPrevious,
             )
-            NbSurface(Modifier.weight(1f, fill = false).widthIn(max = 200.dp).aspectRatio(1f)) {
+            NbSurface(Modifier.weight(1f, fill = false).widthIn(max = 210.dp).aspectRatio(1f)) {
                 Box(
                     Modifier.padding(NbDimens.border).clip(RoundedCornerShape(NbDimens.radius - NbDimens.border)),
                     contentAlignment = Alignment.Center,
@@ -111,7 +111,7 @@ fun IconDialog(preview: Preview, favorite: Boolean, background: PreviewBackgroun
                     PreviewBackdrop(shown, Modifier.matchParentSize())
                     // The plate belongs to dark surfaces, so it follows the preview rather than the app theme.
                     NbIconTile(
-                        icon.drawable, 128.dp,
+                        icon.drawable, 152.dp,
                         plate = DarkColors.iconPlate.takeIf { shown == PreviewBackground.DARK },
                     )
                 }

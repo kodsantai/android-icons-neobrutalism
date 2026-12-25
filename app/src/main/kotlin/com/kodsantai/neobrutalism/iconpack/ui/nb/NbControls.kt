@@ -1,25 +1,27 @@
 package com.kodsantai.neobrutalism.iconpack.ui.nb
 
 import androidx.annotation.DrawableRes
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
@@ -30,6 +32,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
@@ -44,6 +47,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupProperties
 import com.kodsantai.neobrutalism.iconpack.R
 import com.kodsantai.neobrutalism.iconpack.ui.theme.NbTheme
 import com.kodsantai.neobrutalism.iconpack.ui.theme.NbType
@@ -204,29 +209,48 @@ fun <T> NbDropdown(
             ChipText(label, color, bold = true)
             NbIcon(R.drawable.nb_ic_arrow_down, color, size = 16.dp)
         }
-        DropdownMenu(
-            expanded = open,
-            onDismissRequest = { open = false },
-            shape = RoundedCornerShape(NbDimens.radius),
-            containerColor = colors.surface,
-            tonalElevation = 0.dp,
-            shadowElevation = 0.dp,
-            border = BorderStroke(NbDimens.border, colors.outline),
-        ) {
-            for ((option, text) in options) {
-                val current = option == selected
-                DropdownMenuItem(
-                    text = {
-                        Text(text, style = NbType.body, fontWeight = if (current) FontWeight.Bold else FontWeight.Medium)
-                    },
-                    onClick = {
-                        open = false
-                        onSelect(option)
-                    },
-                    trailingIcon = if (current) ({ NbIcon(R.drawable.nb_ic_check, colors.text) }) else null,
-                )
+        if (open) {
+            // An empty box under the chip, so the menu hangs from the chip's end.
+            Box(Modifier.align(Alignment.BottomEnd)) {
+                Popup(Alignment.TopEnd, onDismissRequest = { open = false }, properties = PopupProperties(focusable = true)) {
+                    NbSurface {
+                        Column(Modifier.width(IntrinsicSize.Max).padding(6.dp).selectableGroup()) {
+                            for ((option, text) in options) {
+                                MenuRow(text, option == selected) {
+                                    open = false
+                                    onSelect(option)
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
+    }
+}
+
+@Composable
+private fun MenuRow(text: String, selected: Boolean, onClick: () -> Unit) {
+    val colors = NbTheme.colors
+    val color = if (selected) colors.onColour else colors.text
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = NbDimens.minTouch)
+            .clip(RoundedCornerShape(NbDimens.chipRadius))
+            .background(if (selected) colors.primary else colors.surface)
+            .selectable(selected, role = Role.RadioButton, onClick = onClick)
+            .padding(horizontal = 14.dp),
+        horizontalArrangement = Arrangement.spacedBy(24.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text,
+            Modifier.weight(1f),
+            style = NbType.body,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+            color = color,
+        )
+        // Always takes its space, so the menu is as wide with a check as without.
+        Box(Modifier.size(20.dp)) { if (selected) NbIcon(R.drawable.nb_ic_check, color) }
     }
 }
 
