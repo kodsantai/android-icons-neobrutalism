@@ -2394,7 +2394,6 @@
   <item component="ComponentInfo{com.amazon.avod.thirdpartyclient/com.amazon.avod.thirdpartyclient.LauncherActivity}" drawable="amazon_prime_video"/>
   <item component="ComponentInfo{com.amazon.clouddrive.photos/com.amazon.photos.activity.LauncherActivity}" drawable="amazon_photos"/>
   <item component="ComponentInfo{com.amazon.csapp/com.amazon.csapp.activity.CSLandingActivity}" drawable="generic_shell"/>
-  <item component="ComponentInfo{com.amazon.dee.app/.Launcher}" drawable="amazon_alexa"/>
   <item component="ComponentInfo{com.amazon.dee.app/com.amazon.dee.app.Launcher}" drawable="amazon_alexa"/>
   <item component="ComponentInfo{com.amazon.dee.app/com.amazon.dee.app.icon_alias.ClassicIconAlias}" drawable="amazon_alexa"/>
   <item component="ComponentInfo{com.amazon.dee.app/com.amazon.dee.webapp.activity.AlexaWebAppActivity}" drawable="amazon_alexa"/>
@@ -2507,7 +2506,6 @@
   <item component="ComponentInfo{com.android.browser/com.android.browser.BrowserLauncherActivity}" drawable="generic_browser"/>
   <item component="ComponentInfo{com.android.browser/com.android.browser.Main}" drawable="generic_browser"/>
   <item component="ComponentInfo{com.android.browser/com.android.browser.launch.SplashActivity}" drawable="generic_browser"/>
-  <item component="ComponentInfo{com.android.calculator2/.Calculator}" drawable="generic_calculator_minus_multi_plus_equal"/>
   <item component="ComponentInfo{com.android.calculator2/com.android.calculator2.AsxCalculator}" drawable="generic_calculator_minus_multi_plus_equal"/>
   <item component="ComponentInfo{com.android.calculator2/com.android.calculator2.Calculator}" drawable="generic_calculator_minus_multi_plus_equal"/>
   <item component="ComponentInfo{com.android.calculator2/com.android.calculator2.Calculator-Dark}" drawable="generic_calculator_minus_multi_plus_equal"/>
@@ -2522,8 +2520,6 @@
   <item component="ComponentInfo{com.android.calendar/com.hmct.calendar.activity.FirstAdvertActivity}" drawable="vsmart_calendar"/>
   <item component="ComponentInfo{com.android.calendar/com.meizu.flyme.calendar.AllInOneActivity}" drawable="calendar_31"/>
   <item component="ComponentInfo{com.android.calendar.go/com.android.calendar.go.homepage.AllInOneActivity}" drawable="calendar_31"/>
-  <item component="ComponentInfo{com.android.camera/.Camera}" drawable="generic_camera"/>
-  <item component="ComponentInfo{com.android.camera/.CameraEntry}" drawable="generic_camera"/>
   <item component="ComponentInfo{com.android.camera/com.android.camera.ArcCamera}" drawable="generic_camera"/>
   <item component="ComponentInfo{com.android.camera/com.android.camera.CamcorderEntry}" drawable="generic_camera"/>
   <item component="ComponentInfo{com.android.camera/com.android.camera.CamcorderSplash}" drawable="generic_camera"/>
@@ -2553,9 +2549,6 @@
   <item component="ComponentInfo{com.android.cellbroadcastreceiver/com.android.cellbroadcastreceiver.CellBroadcastListActivity}" drawable="mensaje_de_informacion"/>
   <item component="ComponentInfo{com.android.chrome/com.android.chrome.Main}" drawable="google_chrome"/>
   <item component="ComponentInfo{com.android.chrome/com.google.android.apps.chrome.Main}" drawable="google_chrome"/>
-  <item component="ComponentInfo{com.android.contacts/.activities.DialtactsActivity}" drawable="google_contacts"/>
-  <item component="ComponentInfo{com.android.contacts/.activities.PeopleActivity}" drawable="google_contacts"/>
-  <item component="ComponentInfo{com.android.contacts/.activities.TwelveKeyDialer}" drawable="google_contacts"/>
   <item component="ComponentInfo{com.android.contacts/com.android.contacts.BaiJiaXingActivity}" drawable="google_contacts"/>
   <item component="ComponentInfo{com.android.contacts/com.android.contacts.BbDialtactsMainFrameActivity}" drawable="google_contacts"/>
   <item component="ComponentInfo{com.android.contacts/com.android.contacts.CallDialtactsActivity}" drawable="google_contacts"/>
@@ -2650,8 +2643,6 @@
   <item component="ComponentInfo{com.android.contacts/com.sec.android.app.contacts.PhoneBookTopMenuActivity}" drawable="google_contacts"/>
   <item component="ComponentInfo{com.android.contacts/com.sec.android.app.contacts.RecntcallEntryActivity}" drawable="google_contacts"/>
   <item component="ComponentInfo{com.android.contacts/com.sec.android.app.contacts.contacts_blueEntryActivity}" drawable="google_contacts"/>
-  <item component="ComponentInfo{com.android.deskclock/.AlarmsMainActivity}" drawable="generic_clock"/>
-  <item component="ComponentInfo{com.android.deskclock/.DeskClock}" drawable="generic_clock"/>
   <item component="ComponentInfo{com.android.deskclock/com.android.BBKClock.Timer}" drawable="generic_clock"/>
   <item component="ComponentInfo{com.android.deskclock/com.android.clock.Clock}" drawable="generic_clock"/>
   <item component="ComponentInfo{com.android.deskclock/com.android.clock.Clockk}" drawable="generic_clock"/>
@@ -2679,10 +2670,7 @@
   <item component="ComponentInfo{com.android.deskclock/com.pantech.app.clock.ClockLauncher}" drawable="generic_clock"/>
   <item component="ComponentInfo{com.android.deskclock/com.sgtc.alarmclock.SgtcLocalAlarmClockList}" drawable="generic_clock"/>
   <item component="ComponentInfo{com.android.deskclock.go/com.android.deskclock.DeskClockTabActivity}" drawable="generic_clock"/>
-  <item component="ComponentInfo{com.android.developers.androidify/.MainActivity}" drawable="android_widget_pack"/>
-  <item component="ComponentInfo{com.android.dialer/.DialtactsActivity}" drawable="generic_dialer"/>
-  <item component="ComponentInfo{com.android.dialer/.app.DialtactsActivity}" drawable="generic_dialer"/>
-  <item component="ComponentInfo{com.android.dialer/.main.impl.MainActivity}" drawable="generic_dialer"/>
+  <item component="ComponentInfo{com.android.developers.androidify/com.android.developers.androidify.MainActivity}" drawable="android_widget_pack"/>
   <item component="ComponentInfo{com.android.dialer/com.android.contacts.activities.PeopleActivity}" drawable="generic_dialer"/>
   <item component="ComponentInfo{com.android.dialer/com.android.dcm.Dialer}" drawable="generic_dialer"/>
   <item component="ComponentInfo{com.android.dialer/com.android.dialer.Contacts}" drawable="generic_dialer"/>
@@ -2723,7 +2711,6 @@
   <item component="ComponentInfo{com.android.dialer/com.sprd.dialer.settings.CallRecordingSettingsActivity}" drawable="generic_dialer"/>
   <item component="ComponentInfo{com.android.dialer/com_android_dialer_dialtactsactivity}" drawable="generic_dialer"/>
   <item component="ComponentInfo{com.android.diales/com.android.diales.main.impl.MainActivity}" drawable="generic_dialer"/>
-  <item component="ComponentInfo{com.android.documentsui/.LauncherActivity}" drawable="generic_files"/>
   <item component="ComponentInfo{com.android.documentsui/com.android.documentsui.BqLauncherActivity}" drawable="generic_files"/>
   <item component="ComponentInfo{com.android.documentsui/com.android.documentsui.DocumentsActivity}" drawable="generic_files"/>
   <item component="ComponentInfo{com.android.documentsui/com.android.documentsui.Launcher}" drawable="generic_files"/>
@@ -2757,8 +2744,6 @@
   <item component="ComponentInfo{com.android.fmradio/com.android.fmradio.InfinixFmMainActivity}" drawable="generic_fm_radio"/>
   <item component="ComponentInfo{com.android.fmradio/com.android.fmradio.MeituFmMainActivity}" drawable="generic_fm_radio"/>
   <item component="ComponentInfo{com.android.fmradio/com.android.fmradio.ui.FmMainActivity}" drawable="generic_fm_radio"/>
-  <item component="ComponentInfo{com.android.gallery3d/.app.Gallery}" drawable="generic_gallery"/>
-  <item component="ComponentInfo{com.android.gallery3d/.app.GalleryActivity}" drawable="generic_gallery"/>
   <item component="ComponentInfo{com.android.gallery3d/com.acer.muse.app.GalleryActivity}" drawable="generic_gallery"/>
   <item component="ComponentInfo{com.android.gallery3d/com.amazon.gallery3d.app.AmazonGalleryActivity}" drawable="generic_gallery"/>
   <item component="ComponentInfo{com.android.gallery3d/com.android.camera.Camera}" drawable="generic_gallery"/>
@@ -2800,7 +2785,6 @@
   <item component="ComponentInfo{com.android.gpstest.osmdroid/com.android.gpstest.ui.MainActivity}" drawable="gpstest"/>
   <item component="ComponentInfo{com.android.hwmirror/com.android.hwmirror.Mirror}" drawable="huawei_mirror"/>
   <item component="ComponentInfo{com.android.imedia.syncplay/com.android.mediacenter.PageActivity}" drawable="huawei_party_mode"/>
-  <item component="ComponentInfo{com.android.incallui/.DialerLauncher}" drawable="generic_dialer"/>
   <item component="ComponentInfo{com.android.incallui/com.android.incallui.DialerLauncher}" drawable="generic_dialer"/>
   <item component="ComponentInfo{com.android.incallui/com.android.incallui.help.VoiceAndVideoCallTutorial}" drawable="generic_dialer"/>
   <item component="ComponentInfo{com.android.inputmethod.latin/com.android.inputmethod.latin.setup.SetupActivity}" drawable="generic_keyboard"/>
@@ -2808,15 +2792,11 @@
   <item component="ComponentInfo{com.android.keepass/com.android.keepass.KeePass}" drawable="keepassdroid"/>
   <item component="ComponentInfo{com.android.lmc82/com.android.camera.CameraLauncher}" drawable="generic_camera"/>
   <item component="ComponentInfo{com.android.mediacenter/com.android.mediacenter.PageActivity}" drawable="huawei_music"/>
-  <item component="ComponentInfo{com.android.messaging/.ui.conversationlist.ConversationListActivity}" drawable="messages"/>
   <item component="ComponentInfo{com.android.messaging/com.android.messaging.ui.conversation.FirstActivity}" drawable="messages"/>
   <item component="ComponentInfo{com.android.messaging/com.android.messaging.ui.conversationlist.ConversationListActivity}" drawable="messages"/>
   <item component="ComponentInfo{com.android.messaging/com.android.mms.ui.ConversationList}" drawable="messages"/>
   <item component="ComponentInfo{com.android.mgc/com.android.camera.CameraLauncher}" drawable="generic_camera"/>
   <item component="ComponentInfo{com.android.mgstv/com.interactive.brasiliptv.ui.activity.WelcomeActivity}" drawable="magis"/>
-  <item component="ComponentInfo{com.android.mms/.ui.BootActivity}" drawable="messages"/>
-  <item component="ComponentInfo{com.android.mms/.ui.ConversationList}" drawable="messages"/>
-  <item component="ComponentInfo{com.android.mms/.ui.MmsTabActivity}" drawable="messages"/>
   <item component="ComponentInfo{com.android.mms/com.android.mms.MainUISelection}" drawable="messages"/>
   <item component="ComponentInfo{com.android.mms/com.android.mms.MultipleActivitiesMain}" drawable="messages"/>
   <item component="ComponentInfo{com.android.mms/com.android.mms.mainUISelection}" drawable="messages"/>
@@ -2953,7 +2933,6 @@
   <item component="ComponentInfo{com.android.phone/com.mediatek.settings.PhoneRecoderSettings}" drawable="google_phone"/>
   <item component="ComponentInfo{com.android.pri.calculator/com.android.calculator3.Calculator}" drawable="generic_calculator_minus_multi_plus_equal"/>
   <item component="ComponentInfo{com.android.pri.calculator/com.android.pri.calculator.CalculatorActivity}" drawable="generic_calculator_minus_multi_plus_equal"/>
-  <item component="ComponentInfo{com.android.providers.downloads.ui/.DownloadList}" drawable="generic_download_arrow"/>
   <item component="ComponentInfo{com.android.providers.downloads.ui/com.android.providers.downloads.ui.DownloadActivity}" drawable="generic_download_arrow"/>
   <item component="ComponentInfo{com.android.providers.downloads.ui/com.android.providers.downloads.ui.DownloadList}" drawable="generic_download_arrow"/>
   <item component="ComponentInfo{com.android.providers.downloads.ui/com.android.providers.downloads.ui.DownloadListStock}" drawable="generic_download_arrow"/>
@@ -2966,10 +2945,6 @@
   <item component="ComponentInfo{com.android.providers.downloads.ui/com.android.providers.downloads.ui.activity.DownloadListEntry}" drawable="generic_download_arrow"/>
   <item component="ComponentInfo{com.android.quicksearchbox/com.android.quicksearchbox.SearchActivity}" drawable="google"/>
   <item component="ComponentInfo{com.android.samsung.utilityapp/com.android.samsung.utilityapp.app.presentation.welcomepage.WelcomeActivity}" drawable="samsung_good_guardians"/>
-  <item component="ComponentInfo{com.android.settings/.HWSettings}" drawable="generic_settings"/>
-  <item component="ComponentInfo{com.android.settings/.MainSettings}" drawable="generic_settings"/>
-  <item component="ComponentInfo{com.android.settings/.Settings}" drawable="generic_settings"/>
-  <item component="ComponentInfo{com.android.settings/.framework.activity.HtcSettings}" drawable="generic_settings"/>
   <item component="ComponentInfo{com.android.settings/com.android.internal.app.ResolverActivity}" drawable="generic_settings"/>
   <item component="ComponentInfo{com.android.settings/com.android.kc_settings.LauncherActivity}" drawable="generic_settings"/>
   <item component="ComponentInfo{com.android.settings/com.android.kc_settings.common.LauncherActivity}" drawable="generic_settings"/>
@@ -3406,7 +3381,6 @@
   <item component="ComponentInfo{com.appgenix.bizcal/com.appgenix.bizcal.LaunchActivity}" drawable="business_calendar"/>
   <item component="ComponentInfo{com.appkb.android.twint/ch.twint.payment.ui.activities.start.StartActivity}" drawable="appkb_twint"/>
   <item component="ComponentInfo{com.applay.overlay/com.applay.overlay.activity.SplashActivity}" drawable="overlays"/>
-  <item component="ComponentInfo{com.apple.android.music/.onboarding.activities.SplashActivity}" drawable="apple_music"/>
   <item component="ComponentInfo{com.apple.android.music/com.apple.android.music.onboarding.activities.SplashActivity}" drawable="apple_music"/>
   <item component="ComponentInfo{com.apple.android.music/com.google.android.apps.youtube.music.activities.MusicActivity}" drawable="apple_music"/>
   <item component="ComponentInfo{com.apple.android.music/com.google.android.archive.ReactivateActivity}" drawable="apple_music"/>
@@ -3598,7 +3572,6 @@
   <item component="ComponentInfo{com.asus.asusincallui/com.android.asusincallui.DialerLauncher}" drawable="generic_dialer"/>
   <item component="ComponentInfo{com.asus.calculator/com.asus.calculator.Calculator}" drawable="generic_calculator_minus_multi_plus_equal"/>
   <item component="ComponentInfo{com.asus.calendar/com.android.calendar.AllInOneActivity}" drawable="calendar_31"/>
-  <item component="ComponentInfo{com.asus.camera/.CameraApp}" drawable="generic_camera"/>
   <item component="ComponentInfo{com.asus.camera/com.asus.camera.CameraApp}" drawable="generic_camera"/>
   <item component="ComponentInfo{com.asus.camera/com.asus.camera.MirrorApp}" drawable="generic_camera"/>
   <item component="ComponentInfo{com.asus.contacts/com.android.contacts.activities.DialtactsActivity}" drawable="generic_contacts"/>
@@ -3687,7 +3660,6 @@
   <item component="ComponentInfo{com.aurora.warden/com.aurora.warden.ui.activities.AuroraActivity}" drawable="warden"/>
   <item component="ComponentInfo{com.auroraclimbing.kilterboard/com.auroraclimbing.auroraboard.controller.SplashActivity}" drawable="kilter_board"/>
   <item component="ComponentInfo{com.authenticator.app.starnest/com.starnest.authenticator.ui.main.activity.SplashActivity}" drawable="secure_file_manager"/>
-  <item component="ComponentInfo{com.authy.authy/.activities.InitializationActivity}" drawable="twilio_authy_authenticator"/>
   <item component="ComponentInfo{com.authy.authy/com.authy.authy.activities.InitializationActivity}" drawable="twilio_authy_authenticator"/>
   <item component="ComponentInfo{com.autocab.taxibooker.kingkabs.chester/com.haulmont.sherlock.mobile.client.ui.activities.SplashScreenActivity}" drawable="kingkabs"/>
   <item component="ComponentInfo{com.autodesk.autocadws/com.autodesk.autocadws.ui.RootActivity}" drawable="autocad"/>
@@ -4082,7 +4054,6 @@
   <item component="ComponentInfo{com.bitrix24.android/com.bitrix24.android.BX24Activity}" drawable="bitrix24"/>
   <item component="ComponentInfo{com.bitsafe.app/com.bitsafe.app.MainActivityImpl}" drawable="yoursafe"/>
   <item component="ComponentInfo{com.bitsmedia.android.muslimpro/com.bitsmedia.android.muslimpro.core.activities.SplashActivity}" drawable="muslim_pro"/>
-  <item component="ComponentInfo{com.bitstrips.imoji/.ui.LandingActivity}" drawable="bitmoji"/>
   <item component="ComponentInfo{com.bitstrips.imoji/com.bitstrips.imoji.ui.LandingActivity}" drawable="bitmoji"/>
   <item component="ComponentInfo{com.bitstrips.imoji/com.bitstrips.imoji.ui.LoginActivity}" drawable="bitmoji"/>
   <item component="ComponentInfo{com.bitstrips.imoji/com.bitstrips.imoji.ui.activities.LandingActivity}" drawable="bitmoji"/>
@@ -4427,8 +4398,8 @@
   <item component="ComponentInfo{com.bvndle/com.bvndle.MainActivity}" drawable="bvndle"/>
   <item component="ComponentInfo{com.bweather.forecast/com.bweather.forecast.MainActivity}" drawable="bweather"/>
   <item component="ComponentInfo{com.bweather.forecast/com.bweather.forecast.SplashActivity}" drawable="bweather"/>
-  <item component="ComponentInfo{com.bwton.msx.tyb/.mvvm.view.activity.MainActivity}" drawable="liscenes"/>
-  <item component="ComponentInfo{com.bwton.msx.tyb/.mvvm.view.activity.SplashActivity}" drawable="liscenes"/>
+  <item component="ComponentInfo{com.bwton.msx.tyb/com.bwton.msx.tyb.mvvm.view.activity.MainActivity}" drawable="liscenes"/>
+  <item component="ComponentInfo{com.bwton.msx.tyb/com.bwton.msx.tyb.mvvm.view.activity.SplashActivity}" drawable="liscenes"/>
   <item component="ComponentInfo{com.by.kfc/com.io.fimble.views.screens.splash.SplashActivity}" drawable="kfc"/>
   <item component="ComponentInfo{com.byagowi.persiancalendar/com.byagowi.persiancalendar.SplashScreen}" drawable="persian_calendar"/>
   <item component="ComponentInfo{com.byagowi.persiancalendar/com.byagowi.persiancalendar.ui.MainActivity}" drawable="persian_calendar"/>
@@ -5723,7 +5694,6 @@
   <item component="ComponentInfo{com.dragon.read/com.dragon.read.pages.splash.SplashActivity}" drawable="dragon_read"/>
   <item component="ComponentInfo{com.dragonnest.drawnote/com.dragonnest.app.EmptyLauncherActivity}" drawable="drawnote"/>
   <item component="ComponentInfo{com.dragonpass.en.latam/com.dragonpass.en.latam.activity.LoadingActivity}" drawable="visa_airport_companion"/>
-  <item component="ComponentInfo{com.drakeet.purewriter/.WriterActivity}" drawable="pure_writer"/>
   <item component="ComponentInfo{com.drakeet.purewriter/com.drakeet.purewriter.WriterActivity}" drawable="pure_writer"/>
   <item component="ComponentInfo{com.dramawave.app/com.dramawave.app.splash.SplashActivity}" drawable="dramawave"/>
   <item component="ComponentInfo{com.drasticds.emulator/com.drastic.ds.ui.romlist.RomListActivity}" drawable="drastic_ds"/>
@@ -5952,7 +5922,6 @@
   <item component="ComponentInfo{com.easybrain.sudoku.android/com.easybrain.sudoku.gui.splash.SplashActivity}" drawable="generic_sudoku"/>
   <item component="ComponentInfo{com.easybrain.sudoku.android/com.easybrain.template.SplashActivity}" drawable="generic_sudoku"/>
   <item component="ComponentInfo{com.easybrain.sudoku.android/com.google.android.archive.ReactivateActivity}" drawable="generic_sudoku"/>
-  <item component="ComponentInfo{com.easycard.wallet/.nonfc.activity.WelcomePageActivity}" drawable="easy_wallet"/>
   <item component="ComponentInfo{com.easycard.wallet/com.easycard.wallet.nonfc.activity.WelcomePageActivity}" drawable="easy_wallet"/>
   <item component="ComponentInfo{com.easycontrol.customercenter/com.easycontrol.customercenter.ui.MainActivity}" drawable="centro_de_servicio"/>
   <item component="ComponentInfo{com.easydiner/com.appstreet.eazydiner.activity.SplashActivity}" drawable="eazydiner"/>
@@ -6035,7 +6004,7 @@
   <item component="ComponentInfo{com.edifier.edifierconnect/com.edifier.edifierconnect.StartPageActivity}" drawable="edifier_connect"/>
   <item component="ComponentInfo{com.edifier.edifierconnect/com.edifier.edifierconnect.StartPageNewActivity}" drawable="edifier_connect"/>
   <item component="ComponentInfo{com.edifier.edifierconnect/com.edifier.edifierconnect.page.common.launcher.LauncherAc}" drawable="edifier_connect"/>
-  <item component="ComponentInfo{com.edimax.airbox/.MainActivity}" drawable="edigreen"/>
+  <item component="ComponentInfo{com.edimax.airbox/com.edimax.airbox.MainActivity}" drawable="edigreen"/>
   <item component="ComponentInfo{com.editionsalaska.ra/com.editionsalaska.ra.views.NoAccessMessageActivity}" drawable="alaska"/>
   <item component="ComponentInfo{com.editis.lizzie/com.editis.lizzie.LandingActivity}" drawable="lizzie"/>
   <item component="ComponentInfo{com.edjing.edjingdjturntable/com.edjing.edjingdjturntable.activities.PlatineActivity}" drawable="edjing_mix"/>
@@ -6264,9 +6233,7 @@
   <item component="ComponentInfo{com.example.businesshall/com.mc10086.cmcc.base.StartPageActivity}" drawable="china_mobile"/>
   <item component="ComponentInfo{com.example.c001apk/com.example.c001apk.ui.activity.MainActivity}" drawable="coolapk"/>
   <item component="ComponentInfo{com.example.c001apk/com.example.c001apk.ui.main.MainActivity}" drawable="coolapk"/>
-  <item component="ComponentInfo{com.example.c001apk.compose/.ui.main.MainActivity}" drawable="c001apk"/>
   <item component="ComponentInfo{com.example.c001apk.compose/com.example.c001apk.compose.ui.main.MainActivity}" drawable="c001apk"/>
-  <item component="ComponentInfo{com.example.c001apk.flutter/.MainActivity}" drawable="c001apk"/>
   <item component="ComponentInfo{com.example.c001apk.flutter/com.example.c001apk.flutter.MainActivity}" drawable="c001apk"/>
   <item component="ComponentInfo{com.example.calculator/com.example.calculator.SplashActivity}" drawable="generic_calculator_plus_minus_multi_equal"/>
   <item component="ComponentInfo{com.example.dale/com.example.dale.IntroActivity}" drawable="dale"/>
@@ -6380,11 +6347,9 @@
   <item component="ComponentInfo{com.facebook.lite/com.aincrad.application.MainActivity}" drawable="facebook_lite"/>
   <item component="ComponentInfo{com.facebook.lite/com.dzebb.handler.a}" drawable="facebook"/>
   <item component="ComponentInfo{com.facebook.lite/com.facebook.lite.MainActivity}" drawable="facebook"/>
-  <item component="ComponentInfo{com.facebook.mlite/.coreui.view.MainActivity}" drawable="messenger"/>
   <item component="ComponentInfo{com.facebook.mlite/com.facebook.lite.MainActivity}" drawable="messenger"/>
   <item component="ComponentInfo{com.facebook.mlite/com.facebook.mlite.coreui.view.MainActivity}" drawable="messenger"/>
   <item component="ComponentInfo{com.facebook.mlite/com.facebook.mlite.share.view.ShareActivity}" drawable="messenger"/>
-  <item component="ComponentInfo{com.facebook.orca/.auth.StartScreenActivity}" drawable="messenger"/>
   <item component="ComponentInfo{com.facebook.orca/app.hushmessenger.extension.SettingsLauncher}" drawable="messenger"/>
   <item component="ComponentInfo{com.facebook.orca/com.facebook.orca.MainActivity}" drawable="messenger"/>
   <item component="ComponentInfo{com.facebook.orca/com.facebook.orca.auth.StartScreenActivity}" drawable="messenger"/>
@@ -7429,7 +7394,6 @@
   <item component="ComponentInfo{com.google.android.apps.messaging/com.google.android.apps.messaging.ui.ConversationListActivity}" drawable="google_messages"/>
   <item component="ComponentInfo{com.google.android.apps.messaging/com.google.android.archive.ReactivateActivity}" drawable="google_messages"/>
   <item component="ComponentInfo{com.google.android.apps.messaging/com.kyant.vanilla.MainActivity}" drawable="google_messages"/>
-  <item component="ComponentInfo{com.google.android.apps.nbu.files/.home.HomeActivity}" drawable="files_by_google"/>
   <item component="ComponentInfo{com.google.android.apps.nbu.files/com.google.android.apps.nbu.files.home.HomeActivity}" drawable="files_by_google"/>
   <item component="ComponentInfo{com.google.android.apps.nbu.paisa.merchant/com.google.android.apps.nbu.paisa.merchant.launcher.MerchantLauncherActivity}" drawable="google_pay_for_business"/>
   <item component="ComponentInfo{com.google.android.apps.nbu.paisa.merchant/com.google.nbu.paisa.flutter.manzana.app.LauncherActivity}" drawable="google_pay_for_business"/>
@@ -7445,7 +7409,7 @@
   <item component="ComponentInfo{com.google.android.apps.photos.scanner/com.google.android.apps.photos.scanner.home.HomeActivity}" drawable="photoscan"/>
   <item component="ComponentInfo{com.google.android.apps.photosgo/com.google.android.apps.photosgo.home.HomeActivity}" drawable="google_gallery"/>
   <item component="ComponentInfo{com.google.android.apps.pixel.agent/com.google.android.apps.pixel.agent.app.ui.browser.BrowserActivity}" drawable="pixel_screenshots"/>
-  <item component="ComponentInfo{com.google.android.apps.pixel.aurelius/.app.TeaspoonActivity}" drawable="google_journal"/>
+  <item component="ComponentInfo{com.google.android.apps.pixel.aurelius/com.google.android.apps.pixel.aurelius.app.TeaspoonActivity}" drawable="google_journal"/>
   <item component="ComponentInfo{com.google.android.apps.pixel.creativeassistant/com.google.android.apps.pixel.merlin.tiktok.app.BlockAppActivity}" drawable="google_pixel_studio"/>
   <item component="ComponentInfo{com.google.android.apps.pixel.creativeassistant/com.google.android.apps.pixel.merlin.tiktok.app.MainActivity}" drawable="google_pixel_studio"/>
   <item component="ComponentInfo{com.google.android.apps.pixel.health/com.google.android.apps.pixel.health.thermometer.ThermometerHomeActivity}" drawable="thermometer"/>
@@ -7487,7 +7451,6 @@
   <item component="ComponentInfo{com.google.android.apps.tips/com.google.android.apps.tips.fortnite.p9a}" drawable="my_pixel"/>
   <item component="ComponentInfo{com.google.android.apps.tips/com.google.android.apps.tips.fortnite.p9f}" drawable="my_pixel"/>
   <item component="ComponentInfo{com.google.android.apps.tips/com.google.android.apps.tips.fortnite.pFold}" drawable="my_pixel"/>
-  <item component="ComponentInfo{com.google.android.apps.translate/.TranslateActivity}" drawable="google_translate"/>
   <item component="ComponentInfo{com.google.android.apps.translate/com.google.android.apps.translate.HomeActivity}" drawable="google_translate"/>
   <item component="ComponentInfo{com.google.android.apps.translate/com.google.android.apps.translate.TranslateActivity}" drawable="google_translate"/>
   <item component="ComponentInfo{com.google.android.apps.tycho/com.google.android.apps.tycho.AccountDetailsActivity}" drawable="google_fi"/>
@@ -7511,7 +7474,6 @@
   <item component="ComponentInfo{com.google.android.apps.wifisetup.app/com.google.android.apps.wifisetup.app.newmain.MainActivity}" drawable="device_utility"/>
   <item component="ComponentInfo{com.google.android.apps.work.clouddpc/com.google.android.apps.work.clouddpc.ui.MainActivity}" drawable="android_device_policy"/>
   <item component="ComponentInfo{com.google.android.apps.work.clouddpc/com.google.android.apps.work.clouddpc.ui.preprovisioning.SyncAuthActivity}" drawable="android_device_policy"/>
-  <item component="ComponentInfo{com.google.android.apps.youtube.creator/.main.MainActivity}" drawable="youtube_studio"/>
   <item component="ComponentInfo{com.google.android.apps.youtube.creator/com.google.android.apps.youtube.creator.activities.SplashActivity}" drawable="youtube_studio"/>
   <item component="ComponentInfo{com.google.android.apps.youtube.creator/com.google.android.apps.youtube.creator.main.MainActivity}" drawable="youtube_studio"/>
   <item component="ComponentInfo{com.google.android.apps.youtube.kids/com.google.android.apps.youtube.kids.activities.SplashScreenActivity}" drawable="youtube_kids"/>
@@ -7653,7 +7615,6 @@
   <item component="ComponentInfo{com.google.android.webview.beta/org.chromium.android_webview.devui.LauncherActivity}" drawable="android_system_webview_beta"/>
   <item component="ComponentInfo{com.google.android.webview.canary/org.chromium.android_webview.devui.LauncherActivity}" drawable="android_system_webview_canary"/>
   <item component="ComponentInfo{com.google.android.webview.dev/org.chromium.android_webview.devui.LauncherActivity}" drawable="android_system_webview"/>
-  <item component="ComponentInfo{com.google.android.youtube/.app.honeycomb.Shell$HomeActivity}" drawable="youtube"/>
   <item component="ComponentInfo{com.google.android.youtube/app.morphe.android.youtube.morphe_black_1}" drawable="morphe"/>
   <item component="ComponentInfo{com.google.android.youtube/com.google.android.youtube.HomeActivity}" drawable="youtube"/>
   <item component="ComponentInfo{com.google.android.youtube/com.google.android.youtube.HomePage}" drawable="youtube"/>
@@ -8219,7 +8180,6 @@
   <item component="ComponentInfo{com.huawei.health/com.huawei.health.ui.SplashActivity}" drawable="huawei_health"/>
   <item component="ComponentInfo{com.huawei.health/com.huawei.healthcloud.cardui.MainActivity}" drawable="huawei_health"/>
   <item component="ComponentInfo{com.huawei.hiassistantoversea/com.huawei.hiassistantoversea.platform.ui.mainui.activity.floatmic.FloatWindowActivity}" drawable="huawei_ai_voice"/>
-  <item component="ComponentInfo{com.huawei.hidisk/.filemanager.FileManager}" drawable="generic_files"/>
   <item component="ComponentInfo{com.huawei.hidisk/com.huawei.android.hicloud.ui.activity.NewHiSyncSettingAliasActivity}" drawable="generic_files"/>
   <item component="ComponentInfo{com.huawei.hidisk/com.huawei.hidisk.Main}" drawable="generic_files"/>
   <item component="ComponentInfo{com.huawei.hidisk/com.huawei.hidisk.filemanager.FileManager}" drawable="generic_files"/>
@@ -8592,7 +8552,6 @@
   <item component="ComponentInfo{com.instadownloader.instasave.igsave.ins/com.instadownloader.instasave.igsave.ins.StartupActivity}" drawable="all_video_downloader"/>
   <item component="ComponentInfo{com.instafel.android/com.instagram.android.activity.MainTabActivity}" drawable="instagram"/>
   <item component="ComponentInfo{com.instaflow.android/com.instagram.android.activity.MainTabActivity}" drawable="instagram"/>
-  <item component="ComponentInfo{com.instagram.android/.activity.MainTabActivity}" drawable="instagram"/>
   <item component="ComponentInfo{com.instagram.android/com.OM7753.gold.icon1}" drawable="instagram"/>
   <item component="ComponentInfo{com.instagram.android/com.instagram.android.InternalLauncher}" drawable="instagram"/>
   <item component="ComponentInfo{com.instagram.android/com.instagram.android.activity.MainTabActivity}" drawable="instagram"/>
@@ -8655,7 +8614,6 @@
   <item component="ComponentInfo{com.intesasanpaolo.isybank.mobile/com.digitalmodularbanking.dmbpfm.presentation.activity.GestioneSpeseMainActivity}" drawable="isybank"/>
   <item component="ComponentInfo{com.intesasanpaolo.isybank.mobile/com.intesasanpaolo.isybank.mobile.presentation.MainActivity}" drawable="isybank"/>
   <item component="ComponentInfo{com.intouch.touchpoint.walletb2b.auchan/com.intouch.touchpoint.walletb2b.MainActivity}" drawable="auchan"/>
-  <item component="ComponentInfo{com.intsig.camscanner/.WelcomeActivity}" drawable="camscanner"/>
   <item component="ComponentInfo{com.intsig.camscanner/com.intsig.camscanner.MainMenuActivity}" drawable="camscanner"/>
   <item component="ComponentInfo{com.intsig.camscanner/com.intsig.camscanner.PremiumWelcomeActivity}" drawable="camscanner"/>
   <item component="ComponentInfo{com.intsig.camscanner/com.intsig.camscanner.WelcomeActivity}" drawable="camscanner"/>
@@ -9592,7 +9550,6 @@
   <item component="ComponentInfo{com.lgallardo.qbittorrentclient/com.lgallardo.qbittorrentclient.MainActivity}" drawable="qbittorrent"/>
   <item component="ComponentInfo{com.lgallardo.qbittorrentclientpro/com.lgallardo.qbittorrentclient.MainActivity}" drawable="qbittorrent"/>
   <item component="ComponentInfo{com.lge.appcatalog.v2/com.lge.appcatalog.activity.SplashActivity}" drawable="tiktokdownloader"/>
-  <item component="ComponentInfo{com.lge.camera/.CameraAppLauncher}" drawable="generic_camera"/>
   <item component="ComponentInfo{com.lge.camera/com.lge.camera.CamLoading}" drawable="generic_camera"/>
   <item component="ComponentInfo{com.lge.camera/com.lge.camera.Camcorder}" drawable="generic_camera"/>
   <item component="ComponentInfo{com.lge.camera/com.lge.camera.CamcorderLoading}" drawable="generic_camera"/>
@@ -9615,7 +9572,6 @@
   <item component="ComponentInfo{com.lge.qmemoplus/com.lge.qmemoplus.ui.main.MainActivity}" drawable="generic_notes"/>
   <item component="ComponentInfo{com.lge.vvm/com.lge.vvm.ProvisioningStateMachine}" drawable="generic_voicemail"/>
   <item component="ComponentInfo{com.lge.vvm/com.lge.vvm.launcher.VVMLauncherActivity}" drawable="generic_voicemail"/>
-  <item component="ComponentInfo{com.lgeha.nuts/.MainActivity}" drawable="lg_thinq"/>
   <item component="ComponentInfo{com.lgeha.nuts/com.lgeha.nuts.DashboardActivity50}" drawable="lg_thinq"/>
   <item component="ComponentInfo{com.lgeha.nuts/com.lgeha.nuts.MainActivity}" drawable="lg_thinq"/>
   <item component="ComponentInfo{com.lgeil.serviceindia/com.lgeil.serviceindia.MainActivity}" drawable="lg_smartworld"/>
@@ -9675,7 +9631,6 @@
   <item component="ComponentInfo{com.linkbox.plus.android/com.linkbox.app.LauncherActivity}" drawable="telebox"/>
   <item component="ComponentInfo{com.linkdokter.halodoc.android/com.linkdokter.halodoc.android.splash.presentation.ui.SplashActivity}" drawable="halodoc"/>
   <item component="ComponentInfo{com.linkedcamera.app/com.linkedcamera.app.MainActivity}" drawable="linked_camera"/>
-  <item component="ComponentInfo{com.linkedin.android/.authenticator.LaunchActivity}" drawable="linkedin"/>
   <item component="ComponentInfo{com.linkedin.android/com.linkedin.android.authenticator.AATestDefaultActivityAlias}" drawable="linkedin"/>
   <item component="ComponentInfo{com.linkedin.android/com.linkedin.android.authenticator.BackToSchoolActivityAlias}" drawable="linkedin"/>
   <item component="ComponentInfo{com.linkedin.android/com.linkedin.android.authenticator.CarnivalFestivalActivityAlias}" drawable="linkedin"/>
@@ -10519,7 +10474,6 @@
   <item component="ComponentInfo{com.mitsubishimotors.mymitsubishiconnect/com.mitsubishimotors.mymitsubishiconnect.MainActivity2}" drawable="my_mitsubishi_connect"/>
   <item component="ComponentInfo{com.miui.bugreport/com.miui.bugreport.ui.FeedbackActivity}" drawable="hyperos_feedback"/>
   <item component="ComponentInfo{com.miui.bugreport/com.miui.bugreport.ui.MainTabActivity}" drawable="hyperos_feedback"/>
-  <item component="ComponentInfo{com.miui.calculator/.cal.CalculatorActivity}" drawable="miui_calculator"/>
   <item component="ComponentInfo{com.miui.calculator/com.miui.calculator.MainActivity}" drawable="miui_calculator"/>
   <item component="ComponentInfo{com.miui.calculator/com.miui.calculator.cal.CalculatorActivity}" drawable="miui_calculator"/>
   <item component="ComponentInfo{com.miui.calculator/com.miui.calculator.cal.NormalCalculatorActivity}" drawable="miui_calculator"/>
@@ -10535,7 +10489,6 @@
   <item component="ComponentInfo{com.miui.fm/com.miui.fmradio.FmRadioActivity}" drawable="generic_fm_radio"/>
   <item component="ComponentInfo{com.miui.fm/com.miui.fmradio.activity.LauncherActivity}" drawable="generic_fm_radio"/>
   <item component="ComponentInfo{com.miui.fm/fm.qingting.qtradio.WelcomeActivity}" drawable="generic_fm_radio"/>
-  <item component="ComponentInfo{com.miui.gallery/.activity.HomePageActivity}" drawable="generic_gallery"/>
   <item component="ComponentInfo{com.miui.gallery/com.miui.gallery.MainActivity}" drawable="generic_gallery"/>
   <item component="ComponentInfo{com.miui.gallery/com.miui.gallery.activity.HomePageActivity}" drawable="generic_gallery"/>
   <item component="ComponentInfo{com.miui.gallery/com.miui.gallery.app.Gallery}" drawable="generic_gallery"/>
@@ -10545,9 +10498,7 @@
   <item component="ComponentInfo{com.miui.miservice/com.miui.miservice.main.MainAliasActivityShow}" drawable="hyperos_services_and_feedback"/>
   <item component="ComponentInfo{com.miui.miwallpaper.earth/com.miui.miwallpaper.earth.MainActivity}" drawable="earth_super_wallpapers_configuration"/>
   <item component="ComponentInfo{com.miui.miwallpaper.mars/com.miui.miwallpaper.mars.MainActivity}" drawable="mars_super_wallpapers_configuration"/>
-  <item component="ComponentInfo{com.miui.notes/.ui.NotesListActivity}" drawable="generic_notes"/>
   <item component="ComponentInfo{com.miui.notes/com.miui.notes.ui.NotesListActivity}" drawable="generic_notes"/>
-  <item component="ComponentInfo{com.miui.player/.ui.MusicBrowserActivity}" drawable="mi_music"/>
   <item component="ComponentInfo{com.miui.player/com.miui.player.component.MusicBrowserActivity}" drawable="mi_music"/>
   <item component="ComponentInfo{com.miui.player/com.miui.player.drawerActivityGroup.MainActivityGroup}" drawable="mi_music"/>
   <item component="ComponentInfo{com.miui.player/com.miui.player.home.LauncherActivity}" drawable="mi_music"/>
@@ -11787,22 +11738,18 @@
   <item component="ComponentInfo{com.oneplus.bbs/com.oplus.community.activity.LauncherActivity}" drawable="oneplus_community"/>
   <item component="ComponentInfo{com.oneplus.brickmode/com.oneplus.brickmode.activity.HomeActivity}" drawable="oneplus_zen_space"/>
   <item component="ComponentInfo{com.oneplus.brickmode/com.oneplus.brickmode.activity.MainControlActivity}" drawable="oneplus_zen_space"/>
-  <item component="ComponentInfo{com.oneplus.calculator/.Calculator}" drawable="generic_calculator_minus_multi_plus_equal"/>
   <item component="ComponentInfo{com.oneplus.calculator/com.android.calculator2.Calculator}" drawable="generic_calculator_minus_multi_plus_equal"/>
   <item component="ComponentInfo{com.oneplus.calculator/com.oneplus.calculator.Calculator}" drawable="generic_calculator_minus_multi_plus_equal"/>
   <item component="ComponentInfo{com.oneplus.calculatos/com.oneplus.calculatos.Calculator}" drawable="generic_calculator_plus_minus_multi_equal"/>
   <item component="ComponentInfo{com.oneplus.calendar/com.android.calendar.AllInOneActivity}" drawable="calendar_31"/>
-  <item component="ComponentInfo{com.oneplus.camera/.OPCameraActivity}" drawable="generic_camera"/>
   <item component="ComponentInfo{com.oneplus.camera/com.oneplus.camera.MainActivity}" drawable="generic_camera"/>
   <item component="ComponentInfo{com.oneplus.camera/com.oneplus.camera.OPCameraActivity}" drawable="generic_camera"/>
   <item component="ComponentInfo{com.oneplus.contacts/com.oneplus.contacts.activities.OPPeopleActivity}" drawable="generic_contacts"/>
   <item component="ComponentInfo{com.oneplus.deskclock/com.oneplus.deskclock.DeskClock}" drawable="generic_clock"/>
   <item component="ComponentInfo{com.oneplus.deskclock/com.oplus.alarmclock.AlarmClock}" drawable="generic_clock"/>
   <item component="ComponentInfo{com.oneplus.dialer/com.android.dialer.oneplus.activity.OPDialtactsActivity}" drawable="generic_dialer"/>
-  <item component="ComponentInfo{com.oneplus.filemanager/.HomePageActivity}" drawable="generic_files"/>
   <item component="ComponentInfo{com.oneplus.filemanager/com.oneplus.filemanager.HomePageActivity}" drawable="generic_files"/>
   <item component="ComponentInfo{com.oneplus.filemanager/com.oplus.filemanager.main.ui.MainActivity}" drawable="generic_files"/>
-  <item component="ComponentInfo{com.oneplus.gallery/.OPGalleryActivity}" drawable="generic_gallery"/>
   <item component="ComponentInfo{com.oneplus.gallery/com.coloros.gallery3d.app.MainActivity}" drawable="generic_gallery"/>
   <item component="ComponentInfo{com.oneplus.gallery/com.oneplus.gallery.OPGalleryActivity}" drawable="generic_gallery"/>
   <item component="ComponentInfo{com.oneplus.gallery/com.oneplus.gallery.app.MainActivity}" drawable="generic_gallery"/>
@@ -11812,12 +11759,10 @@
   <item component="ComponentInfo{com.oneplus.mall/com.oneplus.mall.view.SplashActivity}" drawable="oneplus_store"/>
   <item component="ComponentInfo{com.oneplus.mms/com.android.mms.ui.ConversationList}" drawable="messages"/>
   <item component="ComponentInfo{com.oneplus.mms/com.oneplus.mss.ui.ConversationList}" drawable="messages"/>
-  <item component="ComponentInfo{com.oneplus.note/.ui.MainActivity}" drawable="generic_notes"/>
   <item component="ComponentInfo{com.oneplus.note/com.nearme.note.main.MainActivity}" drawable="generic_notes"/>
   <item component="ComponentInfo{com.oneplus.note/com.oneplus.note.ui.MainActivity}" drawable="generic_notes"/>
   <item component="ComponentInfo{com.oneplus.optvassistant/com.oneplus.optvassistant.ui.activity.OPHomeActivity}" drawable="oneplus_connect"/>
   <item component="ComponentInfo{com.oneplus.relax/com.coloros.relax.ui.MainActivity}" drawable="o_relax"/>
-  <item component="ComponentInfo{com.oneplus.soundrecorder/.SoundRecorder}" drawable="generic_voice_recorder_waves"/>
   <item component="ComponentInfo{com.oneplus.soundrecorder/com.oneplus.soundrecorder.SoundRecorder}" drawable="generic_voice_recorder_waves"/>
   <item component="ComponentInfo{com.oneplus.soundrecorder/com.soundrecorder.browsefile.BrowseFile}" drawable="generic_voice_recorder_waves"/>
   <item component="ComponentInfo{com.oneplus.soundrecorder/oplus.multimedia.soundrecorder.filebrowser.BrowseFile}" drawable="generic_voice_recorder_waves"/>
@@ -11910,13 +11855,11 @@
   <item component="ComponentInfo{com.oplus.vip/com.platform.usercenter.vip.ui.splash.VipMainActivity}" drawable="my_oppo"/>
   <item component="ComponentInfo{com.opluskgd.onetaplocking/com.oplus.onetaplocking.OneTapLockingActivity}" drawable="khoa_man_hinh"/>
   <item component="ComponentInfo{com.opodo.reisen/com.odigeo.app.android.navigator.SplashNavigator}" drawable="opodo"/>
-  <item component="ComponentInfo{com.oppo.camera/.Camera}" drawable="generic_camera"/>
   <item component="ComponentInfo{com.oppo.camera/com.oppo.camera.Camera}" drawable="generic_camera"/>
   <item component="ComponentInfo{com.oppo.camera/com.oppo.camera.CameraLauncher}" drawable="generic_camera"/>
   <item component="ComponentInfo{com.oppo.camera/com.oppo.camera.OppoCamera}" drawable="generic_camera"/>
   <item component="ComponentInfo{com.oppo.camera/com.oppo.camera.activity.CameraActivity}" drawable="generic_camera"/>
   <item component="ComponentInfo{com.oppo.community.global/com.oplus.community.activity.LauncherActivity}" drawable="oppo_community"/>
-  <item component="ComponentInfo{com.oppo.gallery3d/.app.Gallery}" drawable="generic_gallery"/>
   <item component="ComponentInfo{com.oppo.gallery3d/com.oppo.gallery3d.app.Gallery}" drawable="generic_gallery"/>
   <item component="ComponentInfo{com.oppo.market/com.oplus.trashclean.ui.TrashCleanActivityDesktop}" drawable="oppo_store"/>
   <item component="ComponentInfo{com.oppo.market/com.oppo.cdo.ui.external.desktop.DeskHotAppActivity}" drawable="oppo_store"/>
@@ -12312,7 +12255,6 @@
   <item component="ComponentInfo{com.pinkfroot.planefinderfree/com.pinkfroot.planefinder.ui.MainActivity}" drawable="plane_finder"/>
   <item component="ComponentInfo{com.pinkfroot.planefinderfree/com.pinkfroot.planefinderfree.PlaneFinderMain}" drawable="plane_finder"/>
   <item component="ComponentInfo{com.pintarnyakerja/com.pintarnyakerja.MainActivity}" drawable="pintarnya"/>
-  <item component="ComponentInfo{com.pinterest/.activity.PinterestActivity}" drawable="pinterest"/>
   <item component="ComponentInfo{com.pinterest/com.google.android.archive.ReactivateActivity}" drawable="pinterest"/>
   <item component="ComponentInfo{com.pinterest/com.pinterest.LauncherActivity}" drawable="pinterest"/>
   <item component="ComponentInfo{com.pinterest/com.pinterest.activity.ExperimentPinterestActivity}" drawable="pinterest"/>
@@ -12675,7 +12617,6 @@
   <item component="ComponentInfo{com.puzzlegamesclassic.puzzlegame/org.cocos2dx.cpp.AppActivity}" drawable="puzzle_game"/>
   <item component="ComponentInfo{com.pw.learnos/app.lawnchair.LawnchairLauncher}" drawable="pw_learnos_launcher"/>
   <item component="ComponentInfo{com.pxdworks.typekeeper/com.pxdworks.typekeeper.activity.MainActivity}" drawable="type_keeper"/>
-  <item component="ComponentInfo{com.pxmart.android/.di.mvvm.view.start.SplashActivity}" drawable="pxpay"/>
   <item component="ComponentInfo{com.pxmart.android/com.pxmart.android.di.mvvm.view.start.SplashActivity}" drawable="pxpay"/>
   <item component="ComponentInfo{com.pyamsoft.tetherfi/com.pyamsoft.tetherfi.main.MainActivity}" drawable="tetherfi"/>
   <item component="ComponentInfo{com.pyypl/com.pyypl.MainActivity}" drawable="pyypl"/>
@@ -12749,7 +12690,6 @@
   <item component="ComponentInfo{com.quoord.tapatalkHD/com.quoord.tapatalkpro.activity.directory.ics.IcsEntryActivity}" drawable="tapatalk_pro"/>
   <item component="ComponentInfo{com.quoord.tapatalkpro.activity/com.quoord.tapatalkpro.activity.directory.EntryActivity}" drawable="tapatalk"/>
   <item component="ComponentInfo{com.quoord.tapatalkpro.activity/com.quoord.tapatalkpro.activity.directory.ics.IcsEntryActivity}" drawable="tapatalk"/>
-  <item component="ComponentInfo{com.quora.android/.components.activities.LauncherActivity}" drawable="quora"/>
   <item component="ComponentInfo{com.quora.android/com.quora.android.LaunchFromUrlActivity}" drawable="quora"/>
   <item component="ComponentInfo{com.quora.android/com.quora.android.LauncherActivity}" drawable="quora"/>
   <item component="ComponentInfo{com.quora.android/com.quora.android.StartupActivity}" drawable="quora"/>
@@ -13042,7 +12982,6 @@
   <item component="ComponentInfo{com.ripio.android/com.ripio.android.MainActivity}" drawable="ripio"/>
   <item component="ComponentInfo{com.rippedthemer.minimus.app/com.rippedthemer.minimus.app.MainActivity}" drawable="minimus_icons"/>
   <item component="ComponentInfo{com.risa.umbra/com.risa.umbra.module_home.HomeActivityNew}" drawable="loklok"/>
-  <item component="ComponentInfo{com.rise.automatic.autoclicker.clicker/.ui.activities.splash.SplashActivity}" drawable="auto_clicker_click_assistant"/>
   <item component="ComponentInfo{com.rise.automatic.autoclicker.clicker/com.rise.automatic.autoclicker.clicker.ui.activities.splash.SplashActivity}" drawable="auto_clicker_click_assistant"/>
   <item component="ComponentInfo{com.riseup.game/com.google.android.archive.ReactivateActivity}" drawable="rise_up_balloon_game"/>
   <item component="ComponentInfo{com.riseup.game/com.google.firebase.MessagingUnityPlayerActivity}" drawable="rise_up_balloon_game"/>
@@ -13326,7 +13265,6 @@
   <item component="ComponentInfo{com.samsung.android.app.homestar/com.samsung.android.app.homestar.ActivityDummy}" drawable="samsung_home_up"/>
   <item component="ComponentInfo{com.samsung.android.app.interpreter/com.samsung.android.app.interpreter.interpretation.view.InterpretationLauncherActivity}" drawable="samsung_interpreter"/>
   <item component="ComponentInfo{com.samsung.android.app.memo/com.samsung.android.app.memo.Main}" drawable="generic_notes"/>
-  <item component="ComponentInfo{com.samsung.android.app.notes/.memolist.MemoListActivity}" drawable="samsung_notes"/>
   <item component="ComponentInfo{com.samsung.android.app.notes/com.samsung.android.app.notes.memolist.MemoListActivity}" drawable="samsung_notes"/>
   <item component="ComponentInfo{com.samsung.android.app.reminder/com.samsung.android.app.reminder.ui.LaunchMainActivity}" drawable="samsung_reminder"/>
   <item component="ComponentInfo{com.samsung.android.app.routineplus/com.samsung.android.app.routineplus.main.RoutinePlusLauncher}" drawable="samsung_routines_plus"/>
@@ -13358,7 +13296,6 @@
   <item component="ComponentInfo{com.samsung.android.contacts/com.android.contacts.activities.PeopleActivity}" drawable="samsung_contacts"/>
   <item component="ComponentInfo{com.samsung.android.contacts/com.android.dialer.DialtactsActivity}" drawable="samsung_contacts"/>
   <item component="ComponentInfo{com.samsung.android.contacts/com.samsung.android.contacts.contactslist.PeopleActivity}" drawable="samsung_contacts"/>
-  <item component="ComponentInfo{com.samsung.android.dialer/.DialtactsActivity}" drawable="generic_dialer"/>
   <item component="ComponentInfo{com.samsung.android.dialer/com.samsung.android.dialer.DialtactsActivity}" drawable="generic_dialer"/>
   <item component="ComponentInfo{com.samsung.android.displayassistant/com.samsung.android.displayassistant.presentation.ui.main.DisplayAssistantMainActivity}" drawable="samsung_display_assistant"/>
   <item component="ComponentInfo{com.samsung.android.edgelightingeffectunit/com.samsung.android.edgelightingeffectunit.activity.EdgeLightingUnitActivity}" drawable="samsung_edgelighting"/>
@@ -13572,7 +13509,6 @@
   <item component="ComponentInfo{com.search.music.mp3.musicplayer/com.search.music.ui.main.MainAct}" drawable="apple_music"/>
   <item component="ComponentInfo{com.seazon.feedme/com.seazon.feedme.ui.MainActivity}" drawable="feedme"/>
   <item component="ComponentInfo{com.seazon.feedme/com.seazon.feedme.view.activity.ListActivity}" drawable="feedme"/>
-  <item component="ComponentInfo{com.sec.android.app.camera/.Camera}" drawable="generic_camera"/>
   <item component="ComponentInfo{com.sec.android.app.camera/com.sec.android.app.camera.Camera}" drawable="generic_camera"/>
   <item component="ComponentInfo{com.sec.android.app.camera.sticker/com.sec.android.app.camera.sticker.CameraActivity}" drawable="samsung_deco_pic"/>
   <item component="ComponentInfo{com.sec.android.app.clockpackage/com.sec.android.app.clockpackage.AlarmActivity}" drawable="generic_clock"/>
@@ -13592,8 +13528,6 @@
   <item component="ComponentInfo{com.sec.android.app.music/com.sec.android.app.music.MusicBrowserTabActivity}" drawable="samsung_music"/>
   <item component="ComponentInfo{com.sec.android.app.music/com.sec.android.app.music.common.activity.MusicMainActivity}" drawable="samsung_music"/>
   <item component="ComponentInfo{com.sec.android.app.music/com.sec.android.app.music.list.activity.MpMainTabActivity}" drawable="samsung_music"/>
-  <item component="ComponentInfo{com.sec.android.app.myfiles/.common.MainActivity}" drawable="generic_files"/>
-  <item component="ComponentInfo{com.sec.android.app.myfiles/.external.ui.MainActivity}" drawable="generic_files"/>
   <item component="ComponentInfo{com.sec.android.app.myfiles/com.sec.android.app.myfiles.MainActivity}" drawable="generic_files"/>
   <item component="ComponentInfo{com.sec.android.app.myfiles/com.sec.android.app.myfiles.Myfiles}" drawable="generic_files"/>
   <item component="ComponentInfo{com.sec.android.app.myfiles/com.sec.android.app.myfiles.common.MainActivity}" drawable="generic_files"/>
@@ -13601,12 +13535,10 @@
   <item component="ComponentInfo{com.sec.android.app.myfiles/com.sec.android.app.myfiles.external.ui.MainActivity}" drawable="generic_files"/>
   <item component="ComponentInfo{com.sec.android.app.myfiles/com.sec.android.app.myfiles.ui.ForMyFilesAppIconInHomeScreenActivity}" drawable="generic_files"/>
   <item component="ComponentInfo{com.sec.android.app.myfiles/com.sec.android.app.myfiles.ui.MainActivity}" drawable="generic_files"/>
-  <item component="ComponentInfo{com.sec.android.app.popupcalculator/.Calculator}" drawable="generic_calculator_minus_multi_plus_equal"/>
   <item component="ComponentInfo{com.sec.android.app.popupcalculator/com.sec.android.app.popupcalculator.Calculator}" drawable="generic_calculator_minus_multi_plus_equal"/>
   <item component="ComponentInfo{com.sec.android.app.samsungapps/com.sec.android.app.samsungapps.Main}" drawable="samsung_galaxy_store"/>
   <item component="ComponentInfo{com.sec.android.app.samsungapps/com.sec.android.app.samsungapps.SKSamsungMainActivity}" drawable="samsung_galaxy_store"/>
   <item component="ComponentInfo{com.sec.android.app.samsungapps/com.sec.android.app.samsungapps.SamsungAppsMainActivity}" drawable="samsung_galaxy_store"/>
-  <item component="ComponentInfo{com.sec.android.app.sbrowser/.SBrowserMainActivity}" drawable="samsung_internet"/>
   <item component="ComponentInfo{com.sec.android.app.sbrowser/com.sec.android.app.sbrowser.SBrowserMainActivity}" drawable="samsung_internet"/>
   <item component="ComponentInfo{com.sec.android.app.sbrowser/com.sec.android.app.sbrowser.SBrowserMainActivityManager}" drawable="samsung_internet"/>
   <item component="ComponentInfo{com.sec.android.app.sbrowser.beta/com.sec.android.app.sbrowser.SBrowserMainActivity}" drawable="samsung_internet_beta"/>
@@ -13625,7 +13557,6 @@
   <item component="ComponentInfo{com.sec.android.easyMover/com.sec.android.easyMover.DistributionActivity}" drawable="samsung_smart_switch"/>
   <item component="ComponentInfo{com.sec.android.easyMover/com.sec.android.easyMover.DistributionNoIconActivity}" drawable="samsung_smart_switch"/>
   <item component="ComponentInfo{com.sec.android.easyMover/com.sec.android.easyMover.ui.launch.LauncherActivity}" drawable="samsung_smart_switch"/>
-  <item component="ComponentInfo{com.sec.android.gallery3d/.app.GalleryOpaqueActivity}" drawable="generic_gallery"/>
   <item component="ComponentInfo{com.sec.android.gallery3d/com.samsung.android.gallery.app.activity.GalleryActivity}" drawable="generic_gallery"/>
   <item component="ComponentInfo{com.sec.android.gallery3d/com.sec.android.gallery3d.app.Gallery}" drawable="generic_gallery"/>
   <item component="ComponentInfo{com.sec.android.gallery3d/com.sec.android.gallery3d.app.GalleryActivity}" drawable="generic_gallery"/>
@@ -14147,7 +14078,6 @@
   <item component="ComponentInfo{com.simplemobiletools.gallery/com.simplemobiletools.gallery.activities.SplashActivity.Red}" drawable="fossify_gallery"/>
   <item component="ComponentInfo{com.simplemobiletools.gallery/com.simplemobiletools.gallery.activities.SplashActivity.Teal}" drawable="fossify_gallery"/>
   <item component="ComponentInfo{com.simplemobiletools.gallery/com.simplemobiletools.gallery.activities.SplashActivity.Yellow}" drawable="fossify_gallery"/>
-  <item component="ComponentInfo{com.simplemobiletools.gallery.pro/.activities.SplashActivity.Orange}" drawable="simple_gallery_pro"/>
   <item component="ComponentInfo{com.simplemobiletools.gallery.pro/com.simplemobiletools.gallery.pro.activities.SplashActivity.Amber}" drawable="simple_gallery_pro"/>
   <item component="ComponentInfo{com.simplemobiletools.gallery.pro/com.simplemobiletools.gallery.pro.activities.SplashActivity.Blue}" drawable="simple_gallery_pro"/>
   <item component="ComponentInfo{com.simplemobiletools.gallery.pro/com.simplemobiletools.gallery.pro.activities.SplashActivity.Blue_grey}" drawable="simple_gallery_pro"/>
@@ -14370,9 +14300,9 @@
   <item component="ComponentInfo{com.sivale.android/lAbF82.iOf5L9.c6jIY5.yoJyW1}" drawable="up_si_vale"/>
   <item component="ComponentInfo{com.sivale.android/lZMOD8.iELct1.xrdbD4.ghVZs9}" drawable="up_si_vale"/>
   <item component="ComponentInfo{com.sivale.android/sKg7A4.rNdP69.ih8AQ3.cBEc41}" drawable="up_si_vale"/>
-  <item component="ComponentInfo{com.sixwaves.emojipop/.GameActivity}" drawable="emoji_pop"/>
-  <item component="ComponentInfo{com.sixwaves.emojipophk/.GameActivity}" drawable="emoji_pop"/>
-  <item component="ComponentInfo{com.sixwaves.emojipoptw/.GameActivity}" drawable="emoji_pop"/>
+  <item component="ComponentInfo{com.sixwaves.emojipop/com.sixwaves.emojipop.GameActivity}" drawable="emoji_pop"/>
+  <item component="ComponentInfo{com.sixwaves.emojipophk/com.sixwaves.emojipophk.GameActivity}" drawable="emoji_pop"/>
+  <item component="ComponentInfo{com.sixwaves.emojipoptw/com.sixwaves.emojipoptw.GameActivity}" drawable="emoji_pop"/>
   <item component="ComponentInfo{com.skgames.trafficracer/com.unity3d.player.UnityPlayerActivity}" drawable="traffic_racer"/>
   <item component="ComponentInfo{com.skgames.trafficrider/com.google.android.archive.ReactivateActivity}" drawable="traffic_rider"/>
   <item component="ComponentInfo{com.skgames.trafficrider/com.unity3d.player.UnityPlayerActivity}" drawable="traffic_rider"/>
@@ -14457,7 +14387,6 @@
   <item component="ComponentInfo{com.smustafa.praytimes/com.smustafa.praytimes.PrayTimes}" drawable="prayer_times"/>
   <item component="ComponentInfo{com.smzdm.client.android/com.smzdm.client.android.app.WelComeActivity}" drawable="what_to_buy"/>
   <item component="ComponentInfo{com.snackshotvideos.videostatus.videosaver/com.snackshotvideos.videostatus.videosaver.activitys.SplashActivity}" drawable="gallery_by_zipoapps"/>
-  <item component="ComponentInfo{com.snapchat.android/.LandingPageActivity}" drawable="snapchat"/>
   <item component="ComponentInfo{com.snapchat.android/com.google.android.archive.ReactivateActivity}" drawable="snapchat"/>
   <item component="ComponentInfo{com.snapchat.android/com.snap.mushroom.MushroomMainActivity}" drawable="snapchat"/>
   <item component="ComponentInfo{com.snapchat.android/com.snapchat.android.AiWaveAlias}" drawable="snapchat"/>
@@ -14595,7 +14524,6 @@
   <item component="ComponentInfo{com.sony.songpal.mdr/com.sony.songpal.mdr.vim.activity.MdrMainActivity}" drawable="sony_sound_connect"/>
   <item component="ComponentInfo{com.sony.tvsideview.phone/com.sony.tvsideview.MainActivity}" drawable="video_and_tv_sideview"/>
   <item component="ComponentInfo{com.sonyericsson.album/com.sonyericsson.album.MainActivity}" drawable="fossify_gallery"/>
-  <item component="ComponentInfo{com.sonyericsson.android.camera/.CameraActivity}" drawable="generic_camera"/>
   <item component="ComponentInfo{com.sonyericsson.android.camera/com.sonyericsson.android.camera.CameraActivity}" drawable="generic_camera"/>
   <item component="ComponentInfo{com.sonyericsson.music/com.sonyericsson.music.MusicActivity}" drawable="sony_music"/>
   <item component="ComponentInfo{com.sonyericsson.music/com.sonyericsson.music.PlayerActivity}" drawable="sony_music"/>
@@ -14954,8 +14882,8 @@
   <item component="ComponentInfo{com.suda.yzune.wakeupschedule/com.suda.yzune.wakeupschedule.SplashActivity}" drawable="wakeup_schedule"/>
   <item component="ComponentInfo{com.sufinc/mx.card.sufinc.view.HomeActivity}" drawable="sufinc"/>
   <item component="ComponentInfo{com.sukhavati.gotoplaying.bubble.BubbleShooter.mint/org.cocos2dx.javascript.AppActivity}" drawable="generic_bubble_shooter"/>
-  <item component="ComponentInfo{com.sukisu.ultra/.ui.MainActivityAlias}" drawable="kernelsu"/>
   <item component="ComponentInfo{com.sukisu.ultra/com.sukisu.ultra.ui.MainActivity}" drawable="kernelsu"/>
+  <item component="ComponentInfo{com.sukisu.ultra/com.sukisu.ultra.ui.MainActivityAlias}" drawable="kernelsu"/>
   <item component="ComponentInfo{com.sumone/com.sumone.MainActivity}" drawable="sumone"/>
   <item component="ComponentInfo{com.sumone/com.sumone.MainActivityDefault}" drawable="sumone"/>
   <item component="ComponentInfo{com.sunilpaulmathew.debloater/com.sunilpaulmathew.debloater.activities.StartActivity}" drawable="de_bloater"/>
@@ -15314,7 +15242,6 @@
   <item component="ComponentInfo{com.tenten.app/tenten.app.MainActivity}" drawable="ten_ten"/>
   <item component="ComponentInfo{com.teqtic.lockmeout/com.teqtic.lockmeout.ui.SettingsActivity}" drawable="lock_me_out"/>
   <item component="ComponentInfo{com.termoneplus/com.termoneplus.TermActivity}" drawable="termone_plus"/>
-  <item component="ComponentInfo{com.termux/.app.TermuxActivity}" drawable="termux"/>
   <item component="ComponentInfo{com.termux/com.termux.app.TermuxActivity}" drawable="termux"/>
   <item component="ComponentInfo{com.termux/com.termux.app.TermuxFailsafeActivity}" drawable="termux"/>
   <item component="ComponentInfo{com.termux.api/com.termux.api.activities.TermuxAPIActivity}" drawable="termux"/>
@@ -15334,7 +15261,6 @@
   <item component="ComponentInfo{com.terrenprogramming.riderapp/com.terrenprogramming.riderapp.MainActivity}" drawable="trivory"/>
   <item component="ComponentInfo{com.tesco.grocery.view/com.tesco.mobile.titan.splash.view.SplashActivity}" drawable="tesco_grocery"/>
   <item component="ComponentInfo{com.teskann.quax/com.teskann.quax.MainActivity}" drawable="quax"/>
-  <item component="ComponentInfo{com.teslacoilsw.launcher/.preferences.SettingsActivity}" drawable="nova_launcher"/>
   <item component="ComponentInfo{com.teslacoilsw.launcher/com.android.launcher2.Launcher}" drawable="nova_launcher"/>
   <item component="ComponentInfo{com.teslacoilsw.launcher/com.android.launcher3.LauncherWallpaperPickerActivity}" drawable="nova_launcher"/>
   <item component="ComponentInfo{com.teslacoilsw.launcher/com.android.launcher3.WallpaperCropActivity}" drawable="nova_launcher"/>
@@ -17378,7 +17304,6 @@
   <item component="ComponentInfo{com.xyxx.crew/com.xyxx.crew.MainActivity}" drawable="xyxx_crew"/>
   <item component="ComponentInfo{com.yablio.sendfilestotv/com.yablio.sendfilestotv.ui.MainActivity}" drawable="send_files_to_tv"/>
   <item component="ComponentInfo{com.yadea.smartmoto/com.yadea.smartmoto.main.view.normal_icon}" drawable="yadea"/>
-  <item component="ComponentInfo{com.yahoo.mobile.client.android.ecauction/.activity.ECSplashScreenActivity}" drawable="yahoo_auctions"/>
   <item component="ComponentInfo{com.yahoo.mobile.client.android.ecauction/com.yahoo.mobile.client.android.ecauction.activity.ECSplashScreenActivity}" drawable="yahoo_auctions"/>
   <item component="ComponentInfo{com.yahoo.mobile.client.android.finance/com.yahoo.mobile.client.android.finance.activity.Main}" drawable="yahoo_finance"/>
   <item component="ComponentInfo{com.yahoo.mobile.client.android.finance/com.yahoo.mobile.client.android.finance.main.MainActivity}" drawable="yahoo_finance"/>
@@ -17626,7 +17551,7 @@
   <item component="ComponentInfo{com.zipmex/com.zipmex.features.splash.LauncherEntryActivity}" drawable="zipmex"/>
   <item component="ComponentInfo{com.ziprecruiter.android.release/com.ziprecruiter.android.features.main.MainActivity}" drawable="ziprecruiter"/>
   <item component="ComponentInfo{com.ziraat.ziraatmobil/com.ziraat.ziraatmobile.SplashActivity}" drawable="ziraat"/>
-  <item component="ComponentInfo{com.ziulwallsgames.matchfur/.RunnerActivity}" drawable="matchfur"/>
+  <item component="ComponentInfo{com.ziulwallsgames.matchfur/com.ziulwallsgames.matchfur.RunnerActivity}" drawable="matchfur"/>
   <item component="ComponentInfo{com.ziurmods.gtasa/com.rockstargames.gtasa.GameActivity}" drawable="grand_theft_auto_san_andreas"/>
   <item component="ComponentInfo{com.zjx.gamebox/com.zjx.gamebox.MainActivity}" drawable="gg_game_space"/>
   <item component="ComponentInfo{com.zmzx.college.search/com.tencent.a.SetupInfoActivity}" drawable="college_search"/>
@@ -17844,7 +17769,7 @@
   <item component="ComponentInfo{daldev.android.gradehelper/daldev.android.gradehelper.MainActivity}" drawable="school_planner"/>
   <item component="ComponentInfo{daniillnull.nulls.brawlstars/com.supercell.brawlstars.GameApp}" drawable="nulls_brawl"/>
   <item component="ComponentInfo{day.vitayuzu.neodb/day.vitayuzu.neodb.MainActivity}" drawable="neodb_you"/>
-  <item component="ComponentInfo{dbx.taiwantaxi/.v9.login.LoginActivity}" drawable="_55688"/>
+  <item component="ComponentInfo{dbx.taiwantaxi/dbx.taiwantaxi.v9.login.LoginActivity}" drawable="_55688"/>
   <item component="ComponentInfo{ddiehl.batchuninstaller/ddiehl.batchuninstaller.applist.AppListActivity}" drawable="guerrilla_mail"/>
   <item component="ComponentInfo{ddt.destroyer.icon.pack/ddt.destroyer.icon.pack.MainActivity}" drawable="desaturate_icons"/>
   <item component="ComponentInfo{ddt.destroyer.icon.pack/ddt.destroyer.icon.pack.activities.SplashActivity}" drawable="desaturate_icons"/>
@@ -18476,7 +18401,6 @@
   <item component="ComponentInfo{dev.jdtech.jellyfin/dev.jdtech.jellyfin.MainActivity}" drawable="findroid"/>
   <item component="ComponentInfo{dev.jdtech.jellyfin.debug/dev.jdtech.jellyfin.MainActivity}" drawable="findroid_debug"/>
   <item component="ComponentInfo{dev.kdrag0n.android12ext/dev.kdrag0n.android12ext.ui.main.MainActivity}" drawable="android_12_extensions"/>
-  <item component="ComponentInfo{dev.kdrag0n.dyntheme/.ui.main.MainActivity}" drawable="repainter"/>
   <item component="ComponentInfo{dev.kdrag0n.dyntheme/dev.kdrag0n.dyntheme.ui.main.MainActivity}" drawable="repainter"/>
   <item component="ComponentInfo{dev.km.android.chargemeter/dev.km.android.chargemeter.Activities.MainActivity}" drawable="charge_meter"/>
   <item component="ComponentInfo{dev.kraimoz.kanx.android/dev.kraimoz.kanx.android.MainActivity}" drawable="kanx"/>
@@ -19573,7 +19497,6 @@
   <item component="ComponentInfo{io.bramerz.kfc/io.bramerz.kfc.MainActivity}" drawable="kfc"/>
   <item component="ComponentInfo{io.capacities.mobile/io.capacities.mobile.MainActivity}" drawable="capacities"/>
   <item component="ComponentInfo{io.chaldeaprjkt.boorusphere/io.chaldeaprjkt.boorusphere.MainActivity}" drawable="boorusphere"/>
-  <item component="ComponentInfo{io.chaldeaprjkt.gamespace/.settings.SettingsActivity}" drawable="game_space"/>
   <item component="ComponentInfo{io.chaldeaprjkt.gamespace/io.chaldeaprjkt.gamespace.settings.SettingsActivity}" drawable="game_space"/>
   <item component="ComponentInfo{io.chameleon.ultra/io.chameleon.ultra.MainActivity}" drawable="chameleon_ultra_gui"/>
   <item component="ComponentInfo{io.codepen.android.sourcecodes/io.codepen.android.sourcecodes.MainActivity}" drawable="code_pen"/>
@@ -20105,7 +20028,6 @@
   <item component="ComponentInfo{jp.co.family.familymart_app/jp.co.family.familymart.presentation.splash.SplashActivity}" drawable="famipay"/>
   <item component="ComponentInfo{jp.co.geoonline.app/jp.co.geoonline.ui.splash.SplashActivity}" drawable="geo"/>
   <item component="ComponentInfo{jp.co.goodroid.hyper.puzzle.colorblockbuilder/com.unity3d.player.UnityPlayerActivity}" drawable="color_block_builder"/>
-  <item component="ComponentInfo{jp.co.hit_point.nekoatsume/.GActivity}" drawable="neko_atsume"/>
   <item component="ComponentInfo{jp.co.hit_point.nekoatsume/jp.co.hit_point.nekoatsume.GActivity}" drawable="neko_atsume"/>
   <item component="ComponentInfo{jp.co.hit_point.nekoatsume2/com.unity3d.player.UnityPlayerActivity}" drawable="neko_atsume_2"/>
   <item component="ComponentInfo{jp.co.jorudan.nrkj/jp.co.jorudan.nrkj.MainRed}" drawable="japan_transit_planner"/>
@@ -22170,7 +22092,6 @@
   <item component="ComponentInfo{org.lineageos.glimpse/org.lineageos.glimpse.MainActivity}" drawable="generic_gallery"/>
   <item component="ComponentInfo{org.lineageos.glimpse.dev/org.lineageos.glimpse.MainActivity}" drawable="generic_gallery_dev"/>
   <item component="ComponentInfo{org.lineageos.jelly/org.lineageos.jelly.MainActivity}" drawable="lineageos_jelly_browser"/>
-  <item component="ComponentInfo{org.lineageos.recorder/.RecorderActivity}" drawable="generic_voice_recorder_waves"/>
   <item component="ComponentInfo{org.lineageos.recorder/org.lineageos.recorder.RecorderActivity}" drawable="generic_voice_recorder_waves"/>
   <item component="ComponentInfo{org.lineageos.recorder.dev/org.lineageos.recorder.RecorderActivity}" drawable="generic_voice_recorder_waves_dev"/>
   <item component="ComponentInfo{org.lineageos.selfie/com.android.camera.CameraLauncher}" drawable="generic_camera"/>
@@ -22685,7 +22606,6 @@
   <item component="ComponentInfo{org.universal.bibliafiel_comentada/org.universal.bibliafiel_comentada.screen.main.MainActivity}" drawable="generic_bible"/>
   <item component="ComponentInfo{org.uzuy.uzuy_emu/org.uzuy.uzuy_emu.ui.main.MainActivity}" drawable="yuzu"/>
   <item component="ComponentInfo{org.vechain.veworld.app/org.vechain.veworld.app.MainActivity}" drawable="veworld"/>
-  <item component="ComponentInfo{org.videolan.vlc/.StartActivity}" drawable="vlc"/>
   <item component="ComponentInfo{org.videolan.vlc/com.google.android.youtube.app.honeycomb.Shell}" drawable="vlc"/>
   <item component="ComponentInfo{org.videolan.vlc/org.videolan.vlc.StartActivity}" drawable="vlc"/>
   <item component="ComponentInfo{org.videolan.vlc/org.videolan.vlc.gui.MainActivity}" drawable="vlc"/>
@@ -22877,7 +22797,6 @@
   <item component="ComponentInfo{pl.aliorbank.aib/pl.alior.aib.legacy.main.splash.SplashActivity}" drawable="alior"/>
   <item component="ComponentInfo{pl.aliorbank.aib/pl.alior.aib.main.splash.SplashActivity}" drawable="alior"/>
   <item component="ComponentInfo{pl.aliorbank.nbpro/com.mobile.banking.core.ui.prelogin.SplashScreenActivity}" drawable="alior"/>
-  <item component="ComponentInfo{pl.allegro/.Allegro}" drawable="allegro"/>
   <item component="ComponentInfo{pl.allegro/pl.allegro.Allegro}" drawable="allegro"/>
   <item component="ComponentInfo{pl.allegro.sale/pl.allegro.android.lokalnie.main.MainActivity}" drawable="allegro_lokalnie"/>
   <item component="ComponentInfo{pl.allegro.sale/pl.allegro.android.lokalnie.splashscreen.presentation.SplashScreenActivity}" drawable="allegro_lokalnie"/>
@@ -24405,7 +24324,6 @@
   <item component="ComponentInfo{uz.mobiuz.mobiservice/uz.mobiuz.mobiservice.dev.SplashActivity}" drawable="mobiuz"/>
   <item component="ComponentInfo{uz.mobiuz.mobiservice/uz.mobiuz.mobiservice.dev.ui.splash.SplashActivity}" drawable="mobiuz"/>
   <item component="ComponentInfo{uz.ucell.ucellmobile/uz.ucell.app_ui.ui.splash.SplashScreenActivity}" drawable="ucell"/>
-  <item component="ComponentInfo{uz.unnarsx.cherrygram/.CG_Icon_Cherry}" drawable="cherrygram"/>
   <item component="ComponentInfo{uz.unnarsx.cherrygram/uz.unnarsx.cherrygram.AquaIcon}" drawable="cherrygram"/>
   <item component="ComponentInfo{uz.unnarsx.cherrygram/uz.unnarsx.cherrygram.CG_Icon_Aqua}" drawable="cherrygram"/>
   <item component="ComponentInfo{uz.unnarsx.cherrygram/uz.unnarsx.cherrygram.CG_Icon_Cherry}" drawable="cherrygram"/>
