@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -28,6 +27,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.res.stringResource
@@ -105,7 +105,7 @@ fun IconDialog(preview: Preview, favorite: Boolean, background: PreviewBackgroun
             )
             NbSurface(Modifier.weight(1f, fill = false).widthIn(max = 210.dp).aspectRatio(1f)) {
                 Box(
-                    Modifier.padding(NbDimens.border).clip(RoundedCornerShape(NbDimens.radius - NbDimens.border)),
+                    Modifier.padding(NbDimens.border).clip(RectangleShape),
                     contentAlignment = Alignment.Center,
                 ) {
                     PreviewBackdrop(shown, Modifier.matchParentSize())

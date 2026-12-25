@@ -17,7 +17,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
@@ -88,7 +88,7 @@ fun ApplyStepsSheet(launcher: InstalledLauncher, onOpen: () -> Unit, onDismiss: 
             NbCard {
                 stringArrayResource(steps.text()).forEachIndexed { index, step ->
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        val shape = RoundedCornerShape(NbDimens.chipRadius)
+                        val shape = RectangleShape
                         Box(
                             Modifier.size(30.dp).background(colors.primary, shape)
                                 .border(NbDimens.chipBorder, colors.outline, shape),
@@ -223,7 +223,7 @@ private fun RequestRow(
     ) {
         Box(Modifier.size(40.dp)) { icon?.let { Image(it, null, Modifier.size(40.dp)) } }
         Text(app.label, Modifier.weight(1f), style = NbType.body, color = if (enabled) colors.text else colors.textMuted)
-        val shape = RoundedCornerShape(6.dp)
+        val shape = RectangleShape
         Box(
             Modifier.size(26.dp).background(if (checked) colors.success else Color.Transparent, shape)
                 .border(NbDimens.border, if (enabled) colors.outline else colors.textMuted, shape),

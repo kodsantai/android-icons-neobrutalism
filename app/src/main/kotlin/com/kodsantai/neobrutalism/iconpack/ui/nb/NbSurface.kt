@@ -10,7 +10,6 @@ import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.absolutePadding
-import androidx.compose.foundation.shape.AbsoluteRoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
@@ -19,10 +18,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -30,10 +29,8 @@ import com.kodsantai.neobrutalism.iconpack.ui.theme.NbTheme
 
 object NbDimens {
     val border = 3.dp
-    val radius = 12.dp
     val shadow = 4.dp
     val chipBorder = 2.dp
-    val chipRadius = 8.dp
     val chipShadow = 2.dp
     val minTouch = 48.dp
 }
@@ -46,7 +43,6 @@ object NbDimens {
 fun NbSurface(
     modifier: Modifier = Modifier,
     color: Color = NbTheme.colors.surface,
-    radius: Dp = NbDimens.radius,
     border: Dp = NbDimens.border,
     shadow: Dp = NbDimens.shadow,
     interactions: InteractionSource? = null,
@@ -54,7 +50,7 @@ fun NbSurface(
     content: @Composable BoxScope.() -> Unit,
 ) {
     val colors = NbTheme.colors
-    val shape = AbsoluteRoundedCornerShape(radius)
+    val shape = RectangleShape
     val depth = interactions?.pressDepth()
     val focused = interactions?.collectIsFocusedAsState()?.value == true
     // The shadow falls to the right in RTL too, because the icons have theirs baked in.
@@ -63,11 +59,10 @@ fun NbSurface(
             .drawBehind {
                 val offset = shadow.toPx()
                 if (offset > 0) {
-                    drawRoundRect(
+                    drawRect(
                         color = colors.shadow,
                         topLeft = Offset(offset, offset),
                         size = Size(size.width - offset, size.height - offset),
-                        cornerRadius = CornerRadius(radius.toPx()),
                     )
                 }
             }

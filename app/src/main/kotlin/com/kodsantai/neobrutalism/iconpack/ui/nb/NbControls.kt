@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -34,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
@@ -235,7 +235,7 @@ private fun MenuRow(text: String, selected: Boolean, onClick: () -> Unit) {
     val color = if (selected) colors.onColour else colors.text
     Row(
         Modifier.fillMaxWidth().heightIn(min = NbDimens.minTouch)
-            .clip(RoundedCornerShape(NbDimens.chipRadius))
+            .clip(RectangleShape)
             .background(if (selected) colors.primary else colors.surface)
             .selectable(selected, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = 14.dp),
@@ -258,7 +258,7 @@ private fun MenuRow(text: String, selected: Boolean, onClick: () -> Unit) {
 @Composable
 fun NbTag(text: String, modifier: Modifier = Modifier, color: Color = NbTheme.colors.surface) {
     val colors = NbTheme.colors
-    NbSurface(modifier, color, NbDimens.chipRadius, NbDimens.chipBorder, NbDimens.chipShadow) {
+    NbSurface(modifier, color, NbDimens.chipBorder, NbDimens.chipShadow) {
         Text(
             text,
             Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
@@ -279,7 +279,6 @@ private fun ChipSurface(
     NbSurface(
         modifier,
         color = if (selected) colors.primary else colors.surface,
-        radius = NbDimens.chipRadius,
         border = NbDimens.chipBorder,
         shadow = NbDimens.chipShadow,
         interactions = interactions,

@@ -134,7 +134,6 @@ private fun Thumb(
             NbSurface(
                 Modifier.padding(end = 4.dp).size(width = 14.dp, height = THUMB_HEIGHT),
                 color = if (dragged != null) colors.accent else colors.primary,
-                radius = 6.dp,
                 border = NbDimens.chipBorder,
                 shadow = NbDimens.chipShadow,
             ) {}

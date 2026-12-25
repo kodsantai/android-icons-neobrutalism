@@ -25,8 +25,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
@@ -40,6 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
@@ -107,8 +106,8 @@ fun NbListRow(
 fun NbGlyph(@DrawableRes icon: Int, color: Color) {
     val colors = NbTheme.colors
     Box(
-        Modifier.size(40.dp).background(color, RoundedCornerShape(NbDimens.chipRadius))
-            .border(NbDimens.chipBorder, colors.outline, RoundedCornerShape(NbDimens.chipRadius)),
+        Modifier.size(40.dp).background(color, RectangleShape)
+            .border(NbDimens.chipBorder, colors.outline, RectangleShape),
         contentAlignment = Alignment.Center,
     ) { NbIcon(icon, colors.onColour) }
 }
@@ -116,7 +115,7 @@ fun NbGlyph(@DrawableRes icon: Int, color: Color) {
 @Composable
 fun NbProgressBar(fraction: Float, modifier: Modifier = Modifier) {
     val colors = NbTheme.colors
-    val shape = RoundedCornerShape(NbDimens.chipRadius)
+    val shape = RectangleShape
     val shown by animateFloatAsState(fraction.coerceIn(0f, 1f), label = "progress")
     Box(
         modifier.fillMaxWidth().height(24.dp)
@@ -149,7 +148,7 @@ fun NbDialog(onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit)
 @Composable
 fun NbBottomSheet(title: String, onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     val colors = NbTheme.colors
-    val shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
+    val shape = RectangleShape
     // Leaves the status bar and a strip of scrim to tap on, however long the content is.
     val maxHeight = with(LocalDensity.current) { (LocalWindowInfo.current.containerSize.height * 0.9f).toDp() }
     ModalBottomSheet(
@@ -172,7 +171,7 @@ fun NbBottomSheet(title: String, onDismiss: () -> Unit, content: @Composable Col
         ) {
             Box(
                 Modifier.align(Alignment.CenterHorizontally).size(width = 44.dp, height = 6.dp)
-                    .background(colors.outline, CircleShape),
+                    .background(colors.outline, RectangleShape),
             )
             Text(title, Modifier.semantics { heading() }, style = NbType.title, color = colors.text)
             content()
@@ -186,11 +185,11 @@ class NbNavItem(val label: String, val icon: Int)
 @Composable
 fun NbBottomNav(items: List<NbNavItem>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
     val colors = NbTheme.colors
-    NbSurface(modifier, radius = 18.dp) {
+    NbSurface(modifier) {
         Row(Modifier.padding(8.dp).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items.forEachIndexed { index, item ->
                 val current = index == selected
-                val shape = RoundedCornerShape(NbDimens.radius)
+                val shape = RectangleShape
                 val content = if (current) colors.onColour else colors.text
                 Row(
                     Modifier.heightIn(min = NbDimens.minTouch).clip(shape)
