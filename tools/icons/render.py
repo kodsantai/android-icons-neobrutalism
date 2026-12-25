@@ -3,7 +3,7 @@ import io, re
 from dataclasses import dataclass, replace
 import cv2, numpy as np, resvg_py
 from PIL import Image
-from glyph import CORNER, CORNER_SMALL, P, num, parse
+from glyph import P, num, parse
 from style import INK, hex_of
 
 K = 2            # analysis scale
@@ -12,12 +12,11 @@ CENTER = 90      # centre of the tile face; the shadow takes the rest
 FACE = (15, 150) # tile position and size, measured on the middle of its outline
 LINE = 9         # outline of the tile
 SHADOW = 11.5
-GLYPH_MAX = 104  # longest glyph side on the tile
+GLYPH_MAX = 108  # longest glyph side on the tile
 SCALE_MAX = .8
-STROKE = 8.5     # line weight of the drawing, the same on every icon
-STROKE_BUSY = 6.5
-STROKE_GROW = 1.1 # thicker lines would close small rings
-MAX_CHANGE = .255 # beyond this, sharpening is damaging the logo
+STROKE = 9.5     # line weight of the drawing
+STROKE_BUSY = 7.5
+STROKE_GROW = 1.2 # thicker lines would close small rings
 
 
 @dataclass
@@ -95,35 +94,23 @@ def _box(ink):
     return xs.min() / K, (xs.max() + 1) / K, ys.min() / K, (ys.max() + 1) / K
 
 
-def _busy(ink):
-    """Line length compared with the size of the drawing. A plain ring scores about 3."""
+def _weight(ink):
+    """Line weight: thick for plain drawings, thinner when a lot of line is packed together. A plain ring scores about 3."""
     x0, x1, y0, y1 = _box(ink)
     cs, _ = cv2.findContours(ink, cv2.RETR_LIST, cv2.CHAIN_APPROX_NONE)
-    return sum(cv2.arcLength(c, True) for c in cs) / K / 2 / max(x1 - x0, y1 - y0) > 5
-
-
-def _drawing(svg, limit):
-    return [replace(p, fill=INK if p.fill else None, stroke=INK if p.stroke else None) for p in parse(svg, limit)]
-
-
-def _changed(a, b):
-    """Share of the drawing that moved away from where it was."""
-    k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (8 * K + 1, 8 * K + 1))
-    return ((a & ~cv2.dilate(b, k) & 1).sum() + (b & ~cv2.dilate(a, k) & 1).sum()) / max(1, a.sum())
+    score = sum(cv2.arcLength(c, True) for c in cs) / K / 2 / max(x1 - x0, y1 - y0)
+    return float(np.interp(score, (5, 8), (STROKE, STROKE_BUSY)))
 
 
 def outline(svg, size=GLYPH_MAX):
-    """The upstream drawing in black, with sharp corners and an even line weight."""
-    glyph = _drawing(svg, CORNER)
+    """The drawing in thick black lines, all of the same weight. Solid details stay clear of them."""
+    glyph = [replace(p, fill=INK if p.fill else None, stroke=INK if p.stroke else None) for p in parse(svg)]
     ink = _ink(glyph)
     if not ink.any():
         raise ValueError("glyph renders empty")
-    if _changed(_ink(_drawing(svg, 0)), ink) > MAX_CHANGE:   # the curves are the logo: only sharpen small corners
-        glyph = _drawing(svg, CORNER_SMALL)
-        ink = _ink(glyph)
     x0, x1, y0, y1 = _box(ink)
     s = min(size / max(x1 - x0, y1 - y0), SCALE_MAX)
-    k = min((STROKE_BUSY if _busy(ink) else STROKE) / 12 / s, STROKE_GROW)     # upstream lines are 12 wide
+    k = min(_weight(ink) / 12 / s, STROKE_GROW)     # upstream lines are 12 wide
     glyph = [replace(p, width=p.width * k) if p.stroke else p for p in glyph]
     x0, x1, y0, y1 = _box(_ink(glyph))
     s = round(min(size / max(x1 - x0, y1 - y0), SCALE_MAX), 3)
@@ -144,8 +131,8 @@ def calendar(svg, color="yellow"):
         raise ValueError("calendar glyph: page outline not found")
     digits = outline(svg, 44)
     digits.ty += 13
-    line = dict(stroke=INK, width=STROKE)
-    page = Group([P(square(42, 48, 96, 90), **line), P("M42,72H138M66,36V56M114,36V56", **line)])
+    line = dict(stroke=INK, width=8.5, cap="round", join="round")
+    page = Group([P("M50,48H130A8,8 0 0 1 138,56V130A8,8 0 0 1 130,138H50A8,8 0 0 1 42,130V56A8,8 0 0 1 50,48Z", **line), P("M42,72H138M66,36V56M114,36V56", **line)])
     return [tile(color), page, digits]
 
 

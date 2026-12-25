@@ -4,7 +4,7 @@ from pathlib import Path
 import check, render
 from build import OUT
 from glyph import parse
-from style import PALETTE
+from style import MIN_CONTRAST, PALETTE, contrast, readable, tile_for
 
 
 class CheckTest(unittest.TestCase):
@@ -68,33 +68,49 @@ class CheckTest(unittest.TestCase):
     def test_second_colour(self):
         self.broken("res/drawable/whatsapp.xml", lambda s: s.replace("</vector>", '<path android:pathData="M0,0H9V9Z" android:fillColor="#FF5A52"/></vector>'), "one tile colour")
 
-    def test_rounded_line(self):
-        self.broken("res/drawable/whatsapp.xml", lambda s: s.replace('android:strokeWidth="9"', 'android:strokeWidth="9" android:strokeLineCap="round"', 1), "rounded line")
+    def test_dark_tile(self):
+        self.broken("res/drawable/whatsapp.xml", lambda s: s.replace("#25D366", "#075E54"), "hard to see")
+
+    def test_pointed_line(self):
+        self.broken("res/drawable/whatsapp.xml", lambda s: s.replace('android:strokeLineJoin="round"', "", 1), "round corners")
 
 
 class DrawTest(unittest.TestCase):
     wrap = '<svg width="192" height="192" fill="none"><g stroke="#000" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">%s</g></svg>'
 
-    def path(self, body):
-        return " ".join(p.d for p in parse(self.wrap % body))
+    def solid(self, body):
+        return [bool(p.fill) for p in parse(self.wrap % body)]
 
     def test_enclosed_areas_keep_the_tile_colour(self):
         px = render.image_of(render.icon(self.wrap % '<circle cx="96" cy="96" r="60"/>', "blue"), 192).getpixel((90, 90))
         self.assertEqual("#%02X%02X%02X" % px[:3], PALETTE["blue"])
 
-    def test_rounded_rectangle_gets_sharp_corners(self):
-        d = self.path('<rect x="40" y="40" width="100" height="100" rx="16"/>')
-        self.assertNotIn("A", d)
-        self.assertIn("140,40", d)
+    def test_detail_in_the_middle_becomes_solid(self):
+        self.assertEqual(self.solid('<rect x="22" y="40" width="148" height="112" rx="14"/><path d="M78 70L124 96L78 122Z"/>'), [False, True])
 
-    def test_circle_stays_round(self):
-        self.assertIn("A", self.path('<circle cx="96" cy="96" r="60"/>'))
+    def test_ring_stays_a_ring(self):
+        self.assertEqual(self.solid('<rect x="22" y="22" width="148" height="148" rx="14"/><circle cx="96" cy="96" r="30"/>'), [False, False])
 
-    def test_lines_that_share_an_end_are_joined(self):
-        self.assertEqual(self.path('<path d="M40 40H100"/><path d="M100 100V40"/>').count("M"), 1)
+    def test_hole_of_a_letter_stays_open(self):
+        self.assertEqual(self.solid('<path d="M50 22H145V126H86V170H50Z"/><path d="M86 58H109V90H86Z"/>'), [False, False])
 
-    def test_curved_line_end_is_not_a_corner(self):
-        self.assertIn("A", self.path('<path d="M40 140V80A30 30 0 0 1 70 50"/>'))
+
+class ColourTest(unittest.TestCase):
+    def test_known_brands_use_their_own_colour(self):
+        self.assertEqual(tile_for("whatsapp", ["WhatsApp"]), "#25D366")
+        self.assertEqual(tile_for("facebook", ["Facebook"]), "#0866FF")
+
+    def test_sister_apps_share_the_brand_colour(self):
+        self.assertEqual(tile_for("shopee_seller_hub", ["Shopee Seller Hub"]), tile_for("shopee", ["Shopee"]))
+        self.assertEqual(tile_for("abc", ["Abc"], ["com.shopee.abc"]), tile_for("shopee", ["Shopee"]))
+
+    def test_dark_brands_are_lightened_and_black_ones_are_white(self):
+        self.assertGreaterEqual(contrast(readable("003087")), MIN_CONTRAST)
+        self.assertEqual(readable("000000"), "#FFFFFF")
+
+    def test_unknown_brand_follows_its_name_then_its_category(self):
+        self.assertEqual(tile_for("qqq", ["Qqq Plant Care"], [], "tools"), PALETTE["green"])
+        self.assertIn(tile_for("qqq", ["Qqq"], [], "weather"), [PALETTE[c] for c in ("cyan", "blue", "yellow")])
 
 
 if __name__ == "__main__":

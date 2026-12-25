@@ -1,8 +1,11 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="48dp" android:height="48dp" android:viewportWidth="192" android:viewportHeight="192">
 <path android:pathData="M22,22H181V181H22Z" android:fillColor="#111111"/>
-<path android:pathData="M15,15H165V165H15Z" android:fillColor="#3FA2FF" android:strokeColor="#111111" android:strokeWidth="9"/>
-<group android:translateX="29.52" android:translateY="28.26" android:scaleX="0.630" android:scaleY="0.630">
-<path android:pathData="M81,82L101,82A14,14 0 0 0 115,68A14,14 0 0 0 101,54L87,54L81,54L81,60L81,104L81,110" android:strokeColor="#111111" android:strokeWidth="13.2"/>
-<path android:pathData="M68,134L46,134L40,134L40,128L40,28L40,22L46,22L146,22L152,22L152,28L152,128L152,134L146,134L124,134L96,170L68,134Z" android:strokeColor="#111111" android:strokeWidth="13.2"/>
+<path android:pathData="M15,15H165V165H15Z" android:fillColor="#1FD6A6" android:strokeColor="#111111" android:strokeWidth="9"/>
+<group android:translateX="25.97" android:translateY="25.97" android:scaleX="0.667" android:scaleY="0.667">
+<path android:pathData="M101,82A14,14 0 0 0 115,68A14,14 0 0 0 101,54" android:strokeColor="#111111" android:strokeWidth="14.1" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+<path android:pathData="M68,134L46,134A6,6 0 0 1 40,128L40,28A6,6 0 0 1 46,22L146,22A6,6 0 0 1 152,28L152,128A6,6 0 0 1 146,134L124,134" android:strokeColor="#111111" android:strokeWidth="14.1" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+<path android:pathData="M124,134L96,170L68,134" android:strokeColor="#111111" android:strokeWidth="14.1" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+<path android:pathData="M101,54L87,54A6,6 0 0 0 81,60L81,104" android:strokeColor="#111111" android:strokeWidth="14.1" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+<path android:pathData="M101,82L81,82" android:strokeColor="#111111" android:strokeWidth="14.1" android:strokeLineCap="round" android:strokeLineJoin="round"/>
 </group>
 </vector>

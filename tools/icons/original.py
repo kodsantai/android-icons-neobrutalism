@@ -105,3 +105,9 @@ MISC=dict(
  moon=p('M120 26A74 74 0 1 0 166 120 62 62 0 0 1 120 26Z'), sun=p(c(96,96,34),'M96 20V34','M96 158V172','M20 96H34','M158 96H172','M42 42 52 52','M140 140 150 150','M42 150 52 140','M140 52 150 42'),
  cloud=p('M54 152A34 34 0 0 1 50 84 48 48 0 0 1 140 82 35 35 0 0 1 138 152Z'), umbrella=p('M22 98Q26 28 96 28T170 98Z','M96 98V146Q96 168 116 168T134 150'),
 )
+# well-known logos drawn here because the upstream line is too thin for them
+_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" fill="none">%s</svg>'
+BRANDS = dict(
+ facebook=_SVG % (p('M86 167H39A14 14 0 0 1 25 153V39A14 14 0 0 1 39 25H153A14 14 0 0 1 167 39V153A14 14 0 0 1 153 167H144')
+                  + '<path fill="#000" d="M104 173V114H86V93H104V80Q104 56 128 56H146V76H134Q126 76 126 84V93H146L143 114H126V173Z"/>'),
+)

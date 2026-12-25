@@ -132,9 +132,10 @@ def main():
     items, cals = load_mapping()
     excluded = {r[0] for r in rows("exclude.txt")}
     items = [i for i in items if i[2] not in excluded]
-    names, votes = defaultdict(Counter), defaultdict(Counter)
+    names, votes, packages = defaultdict(Counter), defaultdict(Counter), defaultdict(list)
     for p, _, d, n in items:
         names[d][n] += 1
+        packages[d].append(p)
         votes[d][category_of(n, d, p)] += 1
     name_over, cat_over = dict(rows("name_overrides.tsv")), dict(rows("category_overrides.tsv"))
     zf = zipfile.ZipFile(UP / "glyphs.zip")
@@ -152,7 +153,7 @@ def main():
         title = name_over.get(out) or (own or [ranked[0].split("~~")[-1].strip()])[0]
         cat = cat_over.get(out) or min(votes[d], key=lambda c: (c == "other", -votes[d][c], ORDER.index(c)))
         icons[out] = (title, cat, [a for a in dict.fromkeys(parts) if a != title and a.lower() not in BLOCKED_ALIASES])
-        jobs.append((out, "glyph", (svg[d], tile_for(d, ranked))))
+        jobs.append((out, "glyph", (original.BRANDS.get(out) or svg[d], tile_for(d, ranked, packages[d], cat))))
     app_icons = len(icons)
 
     def add(prefix, cat, art, colors, label):
