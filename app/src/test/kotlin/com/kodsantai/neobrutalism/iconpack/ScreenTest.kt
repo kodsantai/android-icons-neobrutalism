@@ -261,11 +261,13 @@ class ScreenTest {
     }
 
     @Test fun `filter survives recreation`() {
+        val google = testApp.assets.open("categories.tsv").bufferedReader().readLines()
+            .single { it.startsWith("google\t") }.substringAfterLast('\t')
         val scenario = launch()
         compose.chip("Google").performClick()
-        compose.waitForText("117 icons")
+        compose.waitForText("$google icons")
         scenario.recreate()
-        compose.waitForText("117 icons")
+        compose.waitForText("$google icons")
         compose.chip("Google").assertIsSelected()
     }
 }

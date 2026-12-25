@@ -78,8 +78,6 @@ class PackTest {
         val index = testApp.catalog.components()
         parse(testApp.assets.open("appfilter.xml")).elements("item").forEach { item ->
             val (pkg, cls) = item.getAttribute("component").removePrefix("ComponentInfo{").removeSuffix("}").split('/')
-            // Launchers compare full class names, so upstream's few shorthand entries never match anything.
-            if (cls.startsWith('.')) return@forEach
             val icon = index[Component.of(pkg, cls)]?.let(catalog::icon)
             assertEquals("$pkg/$cls", item.getAttribute("drawable"), icon?.drawable)
         }
