@@ -40,6 +40,7 @@ import com.kodsantai.neobrutalism.iconpack.ui.nb.NbChip
 import com.kodsantai.neobrutalism.iconpack.ui.nb.NbGlyph
 import com.kodsantai.neobrutalism.iconpack.ui.nb.NbHeading
 import com.kodsantai.neobrutalism.iconpack.ui.nb.NbIconTile
+import com.kodsantai.neobrutalism.iconpack.ui.nb.NbListGroup
 import com.kodsantai.neobrutalism.iconpack.ui.nb.NbListRow
 import com.kodsantai.neobrutalism.iconpack.ui.nb.NbProgressBar
 import com.kodsantai.neobrutalism.iconpack.ui.nb.NbTag
@@ -100,40 +101,43 @@ fun SettingsScreen(
         }
 
         item(key = "categories") { NbHeading(stringResource(R.string.categories), row.padding(top = 12.dp)) }
-        items(categories, key = { "category:${it.category.id}" }, contentType = { "category" }) { sample ->
-            NbListRow(
-                sample.category.title, { vm.openCategory(sample.category.id) }, row,
-                subtitle = pluralStringResource(R.plurals.icon_count, sample.category.count, sample.category.count),
-                leading = {
-                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        sample.icons.forEach { NbIconTile(it.drawable, 36.dp) }
-                    }
-                },
-            )
+        item(key = "category_list") {
+            NbListGroup(categories.size, row) { index ->
+                val sample = categories[index]
+                NbListRow(
+                    sample.category.title, { vm.openCategory(sample.category.id) },
+                    subtitle = pluralStringResource(R.plurals.icon_count, sample.category.count, sample.category.count),
+                    grouped = true,
+                    leading = {
+                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            sample.icons.forEach { NbIconTile(it.drawable, 36.dp) }
+                        }
+                    },
+                )
+            }
         }
 
         item(key = "theme") { NbHeading(stringResource(R.string.theme), row.padding(top = 12.dp)) }
         item(key = "theme_options") { ThemePicker(theme, vm.prefs::setTheme, row) }
 
         item(key = "about") { NbHeading(stringResource(R.string.about), row.padding(top = 12.dp)) }
-        actions.contact?.let {
-            item(key = "contact") {
-                NbListRow(
-                    stringResource(R.string.contact), it, row, stringResource(R.string.contact_body),
-                ) { NbGlyph(R.drawable.nb_ic_mail, colors.accent) }
+        item(key = "about_list") {
+            val contact = stringResource(R.string.contact)
+            val contactBody = stringResource(R.string.contact_body)
+            val licences = stringResource(R.string.licences)
+            val licencesBody = stringResource(R.string.licences_body)
+            val privacy = stringResource(R.string.privacy)
+            val privacyBody = stringResource(R.string.privacy_body)
+            val rows = buildList<@Composable () -> Unit> {
+                actions.contact?.let { go ->
+                    add { NbListRow(contact, go, subtitle = contactBody, grouped = true) { NbGlyph(R.drawable.nb_ic_mail, colors.accent) } }
+                }
+                add { NbListRow(licences, actions.licences, subtitle = licencesBody, grouped = true) { NbGlyph(R.drawable.nb_ic_document, colors.success) } }
+                actions.privacy?.let { go ->
+                    add { NbListRow(privacy, go, subtitle = privacyBody, grouped = true) { NbGlyph(R.drawable.nb_ic_lock, colors.primary) } }
+                }
             }
-        }
-        item(key = "licences") {
-            NbListRow(
-                stringResource(R.string.licences), actions.licences, row, stringResource(R.string.licences_body),
-            ) { NbGlyph(R.drawable.nb_ic_document, colors.success) }
-        }
-        actions.privacy?.let {
-            item(key = "privacy") {
-                NbListRow(
-                    stringResource(R.string.privacy), it, row, stringResource(R.string.privacy_body),
-                ) { NbGlyph(R.drawable.nb_ic_lock, colors.primary) }
-            }
+            NbListGroup(rows.size, row) { rows[it]() }
         }
         item(key = "version") {
             Text(

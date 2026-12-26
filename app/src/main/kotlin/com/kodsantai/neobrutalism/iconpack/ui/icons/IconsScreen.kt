@@ -234,15 +234,15 @@ private fun IconCell(icon: IconEntry, onClick: () -> Unit, onLongClick: (() -> U
             NbIconTile(
                 icon.drawable, 74.dp,
                 Modifier.graphicsLayer {
-                    translationX = 3.dp.toPx() * depth
-                    translationY = 3.dp.toPx() * depth
+                    translationX = 2.dp.toPx() * depth
+                    translationY = 2.dp.toPx() * depth
                 },
             )
             Text(
                 icon.name,
-                style = NbType.small,
+                style = NbType.chip,
                 color = NbTheme.colors.text,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.Center,
             )
