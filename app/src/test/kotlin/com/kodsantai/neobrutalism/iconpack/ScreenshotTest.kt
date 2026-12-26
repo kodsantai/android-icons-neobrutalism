@@ -209,7 +209,7 @@ class ScreenshotTest {
         settings()
         compose.onNode(hasScrollToKeyAction()).performScrollToKey("version")
         compose.onNodeWithText("Licences").performClick()
-        compose.waitForText("Space Grotesk")
+        compose.waitForText("Bricolage Grotesque")
         shoot("licences")
     }
 

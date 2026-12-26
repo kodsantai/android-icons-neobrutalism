@@ -6,7 +6,8 @@
 | [Simple Icons](https://github.com/simple-icons/simple-icons) brand colours | CC0-1.0 | Hex values only. None of its artwork is used. |
 | [SVG Logos](https://github.com/gilbarbara/logos) main colours | CC0-1.0 | Hex values only. None of its artwork is used. |
 | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons) main colours | Apache-2.0 | Hex values only. None of its artwork is used. |
-| [Space Grotesk](https://github.com/floriankarsten/space-grotesk) | OFL-1.1, full text in `app/src/main/assets/licences/space-grotesk-ofl.txt` | Bundled font for titles and headings. |
+| [Bricolage Grotesque](https://github.com/googlefonts/bricolage) | OFL-1.1, full text in `app/src/main/assets/licences/bricolage-grotesque-ofl.txt` | Bundled variable font for display text, headings and titles. Unmodified. |
+| [Plus Jakarta Sans](https://github.com/googlefonts/PlusJakartaSans) | OFL-1.1, full text in `app/src/main/assets/licences/plus-jakarta-sans-ofl.txt` | Bundled variable font for body text and labels. Unmodified. |
 | AndroidX, Jetpack Compose, Kotlin | Apache-2.0, full text in `app/src/main/assets/licences/apache-2.0.txt` | App libraries. |
 
 Folder, app drawer, calendar page and miscellaneous artwork is original (`tools/icons/original.py`).

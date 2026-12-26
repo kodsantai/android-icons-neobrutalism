@@ -41,7 +41,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -71,7 +70,7 @@ fun NbButton(
     val colors = NbTheme.colors
     val interactions = remember { MutableInteractionSource() }
     val content = when {
-        !enabled -> colors.textMuted
+        !enabled -> colors.text.copy(alpha = NbDimens.DISABLED_ALPHA)
         color == colors.surface -> colors.text
         else -> colors.onColour
     }
@@ -129,7 +128,7 @@ fun NbIconButton(
             NbIcon(
                 icon,
                 tint = when {
-                    !enabled -> colors.textMuted.copy(alpha = 0.5f)
+                    !enabled -> colors.text.copy(alpha = NbDimens.DISABLED_ALPHA)
                     color == colors.surface -> colors.text
                     else -> colors.onColour
                 },
@@ -155,11 +154,11 @@ fun NbChip(
         selected, interactions,
     ) { color ->
         (if (selected) R.drawable.nb_ic_check else icon)?.let { NbIcon(it, color, size = 16.dp) }
-        ChipText(label, color, selected)
+        ChipText(label, color)
         if (count != null) {
             Text(
                 "%,d".format(count),
-                style = NbType.small,
+                style = NbType.chip,
                 color = if (selected) color else NbTheme.colors.textMuted,
                 maxLines = 1,
             )
@@ -167,7 +166,7 @@ fun NbChip(
     }
 }
 
-/** An on/off chip. */
+/** An on/off chip. It is green when on. */
 @Composable
 fun NbToggle(
     label: String,
@@ -180,10 +179,10 @@ fun NbToggle(
     ChipSurface(
         modifier.minimumInteractiveComponentSize()
             .toggleable(checked, interactions, indication = null, role = Role.Switch, onValueChange = onChange),
-        checked, interactions,
+        checked, interactions, onColour = NbTheme.colors.success,
     ) { color ->
         NbIcon(if (checked) R.drawable.nb_ic_check else icon, color, size = 16.dp)
-        ChipText(label, color, checked)
+        ChipText(label, color)
     }
 }
 
@@ -206,7 +205,7 @@ fun <T> NbDropdown(
             ),
             selected = false, interactions,
         ) { color ->
-            ChipText(label, color, bold = true)
+            ChipText(label, color)
             NbIcon(R.drawable.nb_ic_arrow_down, color, size = 16.dp)
         }
         if (open) {
@@ -245,8 +244,7 @@ private fun MenuRow(text: String, selected: Boolean, onClick: () -> Unit) {
         Text(
             text,
             Modifier.weight(1f),
-            style = NbType.body,
-            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+            style = if (selected) NbType.rowTitle else NbType.body,
             color = color,
         )
         // Always takes its space, so the menu is as wide with a check as without.
@@ -262,7 +260,7 @@ fun NbTag(text: String, modifier: Modifier = Modifier, color: Color = NbTheme.co
         Text(
             text,
             Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-            style = NbType.label,
+            style = NbType.chip,
             color = if (color == colors.surface) colors.text else colors.onColour,
         )
     }
@@ -273,12 +271,13 @@ private fun ChipSurface(
     modifier: Modifier,
     selected: Boolean,
     interactions: MutableInteractionSource,
+    onColour: Color = NbTheme.colors.primary,
     content: @Composable RowScope.(Color) -> Unit,
 ) {
     val colors = NbTheme.colors
     NbSurface(
         modifier,
-        color = if (selected) colors.primary else colors.surface,
+        color = if (selected) onColour else colors.surface,
         border = NbDimens.chipBorder,
         shadow = NbDimens.chipShadow,
         interactions = interactions,
@@ -292,11 +291,10 @@ private fun ChipSurface(
 }
 
 @Composable
-private fun ChipText(label: String, color: Color, bold: Boolean) {
+private fun ChipText(label: String, color: Color) {
     Text(
         label,
-        style = NbType.label,
-        fontWeight = if (bold) FontWeight.Bold else FontWeight.Medium,
+        style = NbType.chip,
         color = color,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
@@ -307,12 +305,15 @@ private fun ChipText(label: String, color: Color, bold: Boolean) {
 fun NbSearchField(value: String, onChange: (String) -> Unit, hint: String, modifier: Modifier = Modifier) {
     val colors = NbTheme.colors
     val focus = LocalFocusManager.current
-    NbSurface(modifier.fillMaxWidth()) {
+    val interactions = remember { MutableInteractionSource() }
+    // Focus lifts the field, which makes its 3dp shadow read as 5dp, and draws the ring.
+    NbSurface(modifier.fillMaxWidth(), shadow = NbDimens.shadowSm, interactions = interactions) {
         Row(Modifier.heightIn(min = 54.dp).padding(start = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             NbIcon(R.drawable.nb_ic_search, colors.text)
             BasicTextField(
                 value = value,
                 onValueChange = onChange,
+                interactionSource = interactions,
                 modifier = Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 8.dp),
                 textStyle = NbType.body.copy(color = colors.text),
                 singleLine = true,
