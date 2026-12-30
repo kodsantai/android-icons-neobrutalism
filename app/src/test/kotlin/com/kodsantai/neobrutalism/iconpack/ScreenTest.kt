@@ -113,6 +113,48 @@ class ScreenTest {
         assertEquals(setOf("whatsapp"), Prefs(testApp).favorites.value)
     }
 
+    private fun openIcon(query: String, label: String) {
+        compose.onNode(hasSetTextAction()).performTextInput(query)
+        compose.waitForLabel("$label, icon")
+        compose.icon(label).performClick()
+        compose.waitForText("Copy name")
+    }
+
+    @Test fun `dialog credits Arcticons and opens the licences`() {
+        launch()
+        openIcon("whatsapp", "WhatsApp")
+        compose.onNodeWithText("Based on Arcticons · CC BY-SA 4.0").assertExists().performClick()
+        compose.waitForText("Licences")
+        compose.onAllNodesWithText("Copy name").assertCountEquals(0)
+        compose.onAllNodesWithText("Arcticons").assertCountEquals(1)
+    }
+
+    @Test fun `dialog credits Lawnicons`() {
+        launch()
+        openIcon("kaspium", "Kaspium")
+        compose.onNodeWithText("Based on Lawnicons · Apache-2.0").assertExists()
+        compose.onAllNodesWithText("Based on Arcticons", substring = true).assertCountEquals(0)
+    }
+
+    @Test fun `dialog has no credit for our own icons`() {
+        launch()
+        openIcon("music folder (red", "Music folder (red)")
+        compose.onAllNodesWithText("Based on", substring = true).assertCountEquals(0)
+    }
+
+    @Test fun `licences list every source and the app licence`() {
+        launch()
+        openSettings()
+        scrollSettingsTo("version")
+        compose.onNodeWithText("Licences").performClick()
+        compose.waitForText("Bricolage Grotesque")
+        for (title in listOf("Arcticons", "Lawnicons", "This app", "Brand colours")) {
+            compose.onAllNodesWithText(title).assertCountEquals(1)
+        }
+        compose.onNodeWithText("Icons are based on Arcticons by the Arcticons Team", substring = true).assertExists()
+        compose.onNodeWithText("GNU General Public License 3.0", substring = true).assertExists()
+    }
+
     @Test fun `empty states lead somewhere`() {
         launch()
         compose.chip("Favourites").performClick()
