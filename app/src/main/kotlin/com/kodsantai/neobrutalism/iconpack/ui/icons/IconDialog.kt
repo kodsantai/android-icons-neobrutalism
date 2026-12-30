@@ -1,7 +1,9 @@
 package com.kodsantai.neobrutalism.iconpack.ui.icons
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -15,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -32,12 +35,15 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import com.kodsantai.neobrutalism.iconpack.Preview
 import com.kodsantai.neobrutalism.iconpack.R
+import com.kodsantai.neobrutalism.iconpack.core.IconSource
 import com.kodsantai.neobrutalism.iconpack.data.PreviewBackground
 import com.kodsantai.neobrutalism.iconpack.ui.nb.NbButton
 import com.kodsantai.neobrutalism.iconpack.ui.nb.NbChip
@@ -62,8 +68,18 @@ class IconDialogActions(
     val report: (() -> Unit)?,
     /** Only in picker mode. */
     val use: (() -> Unit)?,
+    /** Shows the licences, from the credit line under the icon's name. */
+    val openLicences: () -> Unit,
     val dismiss: () -> Unit,
 )
+
+/** The credit line of an icon, or null when its source needs none: our own artwork, or a catalog without sources. */
+@StringRes
+fun IconSource?.credit(): Int? = when (this) {
+    IconSource.ARCTICONS -> R.string.credit_arcticons
+    IconSource.LAWNICONS -> R.string.credit_lawnicons
+    IconSource.ORIGINAL, null -> null
+}
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -143,6 +159,17 @@ fun IconDialog(preview: Preview, favorite: Boolean, background: PreviewBackgroun
             textAlign = TextAlign.Center,
         )
         Text(icon.drawable, style = NbType.small, color = colors.textMuted, textAlign = TextAlign.Center)
+        icon.source.credit()?.let { credit ->
+            Text(
+                stringResource(credit),
+                Modifier.minimumInteractiveComponentSize()
+                    .clickable(onClickLabel = stringResource(R.string.credit_open), role = Role.Button, onClick = actions.openLicences),
+                style = NbType.chip,
+                color = colors.textMuted,
+                textDecoration = TextDecoration.Underline,
+                textAlign = TextAlign.Center,
+            )
+        }
         Spacer(Modifier.height(16.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             if (actions.use != null) {
