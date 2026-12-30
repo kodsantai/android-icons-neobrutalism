@@ -2,7 +2,7 @@
 
 ```bash
 pip install -r tools/icons/requirements.txt
-python3 tools/icons/build.py              # everything, about 1 minute on 10 cores
+python3 tools/icons/build.py              # everything, about 2 minutes on 10 cores
 python3 tools/icons/build.py --only-data  # names, categories and launcher files only
 python3 tools/icons/check.py
 python3 -m unittest discover tools/icons

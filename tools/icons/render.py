@@ -30,6 +30,7 @@ class Group:
     ty: float = 0
     s: float = 1
     fill_ratio: float = 0     # share of the glyph's box that is solid, see LARGE_FILL
+    decimals: int = 1         # decimals of its coordinates in the vector drawable, see choose_decimals
 
 
 # ---------- output formats
@@ -66,7 +67,8 @@ def fmt(v, nd=1):
 def _put(s, prev, letter, nums, last):
     """[s] with a command added, and the last number written. A command that repeats the last one needs no letter. A number
     needs no separator before a minus sign, or before a decimal point when the number before it has one."""
-    if letter != last and not (last in ("M", "m") and letter == ("L" if last == "M" else "l")):
+    # a second M is a new subpath, not another point of the first, so only L may follow M without a letter
+    if (letter != last or letter in "Mm") and not (last in ("M", "m") and letter == ("L" if last == "M" else "l")):
         s, prev = s + letter, ""
     for n in nums:
         if prev and not (n[0] == "-" or (n[0] == "." and "." in prev)):
@@ -76,9 +78,12 @@ def _put(s, prev, letter, nums, last):
 
 
 def _lines(d):
-    """[d] with H and V written as L, so every command takes whole points."""
+    """[d] with H and V written as L, so every command takes whole points, and without moves that lead nowhere."""
     out, x, y = [], 0.0, 0.0
-    for cmd, args in re.findall(r"([MLHVCQAZ])([^MLHVCQAZ]*)", d):
+    parts = re.findall(r"([MLHVCQAZ])([^MLHVCQAZ]*)", d)
+    for i, (cmd, args) in enumerate(parts):
+        if cmd == "M" and (i + 1 == len(parts) or parts[i + 1][0] == "M"):
+            continue                          # a move to nowhere draws nothing
         v = [float(t) for t in re.findall(r"-?\d*\.?\d+", args)]
         if cmd == "H":
             out += [f"L{t},{y}" for t in v]
@@ -144,7 +149,7 @@ def vector_of(groups):
         if moved:
             a.append(f'<group android:translateX="{g.tx:.2f}" android:translateY="{g.ty:.2f}" android:scaleX="{g.s:.3f}" android:scaleY="{g.s:.3f}">')
         for p in g.paths:
-            x = f'<path android:pathData="{compact(p.d)}"'
+            x = f'<path android:pathData="{compact(p.d, g.decimals)}"'
             if p.fill:
                 x += f' android:fillColor="{p.fill}"'
             if p.evenodd:
@@ -297,8 +302,9 @@ def moved(d, scale=1.0, dx=0.0, dy=0.0, nd=1):
 def bake(g):
     """The same drawing with the group's scale and shift applied to the paths, so no <group> is needed.
 
-    Points keep one decimal in the final 192 space, which is finer than the glyph space they came from."""
-    paths = [replace(p, d=moved(p.d, g.s, g.tx, g.ty), width=p.width * g.s if p.stroke else p.width) for p in g.paths]
+    The points keep three decimals here. choose_decimals decides how many of them the drawable needs. A line width keeps the
+    tenth of glyph space it has always had, so the lines don't change weight."""
+    paths = [replace(p, d=moved(p.d, g.s, g.tx, g.ty, 3), width=round(p.width, 1) * g.s if p.stroke else p.width) for p in g.paths]
     return replace(g, paths=paths, tx=0, ty=0, s=1)
 
 
@@ -309,19 +315,51 @@ def merge_strokes(paths, limit=MAX_PATH):
     for p in paths:
         q = out[-1] if out else None
         if (q and not p.fill and not q.fill and p.stroke and (q.stroke, q.width, q.cap, q.join) == (p.stroke, p.width, p.cap, p.join)
-                and len(compact(q.d + p.d)) <= limit):
+                and len(compact(q.d + p.d, 3)) <= limit):
             out[-1] = replace(q, d=q.d + p.d)
         else:
             out.append(p)
     return out
 
 
+PIXEL_TOLERANCE = .001   # share of pixels that may differ by more than 32/255 from the full-precision drawing
+
+
+def _pixels(groups, scale=2):
+    """The drawing at 192 px, drawn at [scale] times that and averaged down. The rasteriser rounds edge coverage to quarters,
+    so at 192 px a change of a thousandth of a pixel can flip an edge by 64/255. Averaging removes that noise."""
+    big = np.asarray(image_of(groups, 192 * scale).convert("RGB")).astype(np.float32)
+    return big.reshape(192, scale, 192, scale, 3).mean(axis=(1, 3))
+
+
+def _differs(a, b):
+    """Share of pixels that differ by more than 32/255."""
+    return float((np.abs(a - b).max(axis=2) > 32).mean())
+
+
+def choose_decimals(tile_group, g, reference):
+    """The fewest decimals (1 to 3) at which the drawable still looks like the [reference] drawing at 192 px.
+
+    One decimal is enough for most icons. Dense drawings, where lines lie closer than a pixel, need more."""
+    for nd in (1, 2):
+        paths = [replace(p, d=compact(p.d, nd), width=round(p.width, 2)) for p in g.paths]
+        if _differs(_pixels([tile_group, replace(g, paths=paths)]), reference) <= PIXEL_TOLERANCE:
+            return nd
+    return 3
+
+
 def icon(svg, color, line=INK, width=UPSTREAM_WIDTH["lawnicons"]):
     g = outline(svg, width=width, line=line)
     g.paths = [q for p in g.paths for q in split_path(p)]
     g = bake(g)
-    g.paths = merge_strokes(g.paths)
-    return [tile(color), g]
+    t = tile(color)
+    reference = _pixels([t, g])
+    merged = replace(g, paths=merge_strokes(g.paths))
+    # Where drawn lines overlap, one path covers an edge once where two paths cover it twice, so only merge if nothing shows
+    if len(merged.paths) < len(g.paths) and _differs(_pixels([t, merged]), reference) <= PIXEL_TOLERANCE:
+        g = merged
+    g.decimals = choose_decimals(t, g, reference)
+    return [t, g]
 
 
 def masks(colors):

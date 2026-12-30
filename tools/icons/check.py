@@ -82,7 +82,7 @@ def check(out=OUT, previous=None, min_icons=MIN_APP_ICONS, excluded=(), min_pack
         fail(line == {INK} and contrast(tile) < MIN_CONTRAST, f"{n}: the black drawing is hard to see on {tile}")
         colours = {get(e, k) for e in paths for k in ("fillColor", "strokeColor")} - {None}
         fail(not colours <= {INK, WHITE, tile}, f"{n}: only black, white and the tile colour are allowed, found {sorted(colours)}")
-        fail(any(e.get(A + "strokeColor") and e.get(A + "strokeLineJoin") != "round" for g in root.iter("group") for e in g), f"{n}: line without round corners")
+        fail(any(get(e, "strokeColor") and get(e, "strokeLineJoin") != "round" for e in paths[2:]), f"{n}: line without round corners")
         for e in root.iter():
             fail(e.tag not in ALLOWED, f"{n}: <{e.tag}> not allowed")
             if e.tag == "path":
