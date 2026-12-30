@@ -18,7 +18,7 @@ Arcticons copy.
    are offered in the picker under "More apps". The nine calendar prefixes (31 pages each) are the calendar icons.
 2. **Lawnicons**: icons for components Arcticons doesn't map. A Lawnicons icon with the same name as an Arcticons one is
    dropped, and its components use the Arcticons icon.
-3. **Originals** (`original.py`): folders, app drawers and miscellaneous icons.
+3. **Originals** (`original.py`, `apps.py`): folders, app drawers, miscellaneous icons, and line drawings of popular apps no upstream covers. Their components are in `component_overrides.tsv` with the reason `original:<drawable>`.
 
 After that, `data/component_overrides.tsv` adds components for common OEM and regional apps: system apps mapped to a
 generic icon of this pack (`generic:camera`) and other builds of an app we already draw (`variant-of:whatsapp`). Each row
