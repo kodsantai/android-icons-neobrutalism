@@ -45,6 +45,98 @@ def svg_of(groups):
     return f'<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192">{"".join(out)}</svg>'
 
 
+# ---------- compact path data
+
+_CMD = re.compile(r"([MLCQAZ])([^MLCQAZ]*)")
+_ARGS = dict(M=2, L=2, C=6, Q=4, A=7)
+
+
+def fmt(v, nd=1):
+    """A number with at most [nd] decimals, without a leading zero or a trailing .0: .5, -.5, 12, 3.2"""
+    s = f"{v:.{nd}f}"
+    if "." in s:
+        s = s.rstrip("0").rstrip(".")
+    if s in ("-0", ""):
+        return "0"
+    if s.startswith("0."):
+        return s[1:]
+    return "-" + s[2:] if s.startswith("-0.") else s
+
+
+def _put(s, prev, letter, nums, last):
+    """[s] with a command added, and the last number written. A command that repeats the last one needs no letter. A number
+    needs no separator before a minus sign, or before a decimal point when the number before it has one."""
+    if letter != last and not (last in ("M", "m") and letter == ("L" if last == "M" else "l")):
+        s, prev = s + letter, ""
+    for n in nums:
+        if prev and not (n[0] == "-" or (n[0] == "." and "." in prev)):
+            s += " "
+        s, prev = s + n, n
+    return s, prev
+
+
+def _lines(d):
+    """[d] with H and V written as L, so every command takes whole points."""
+    out, x, y = [], 0.0, 0.0
+    for cmd, args in re.findall(r"([MLHVCQAZ])([^MLHVCQAZ]*)", d):
+        v = [float(t) for t in re.findall(r"-?\d*\.?\d+", args)]
+        if cmd == "H":
+            out += [f"L{t},{y}" for t in v]
+            x = v[-1]
+        elif cmd == "V":
+            out += [f"L{x},{t}" for t in v]
+            y = v[-1]
+        else:
+            out.append(cmd + args)
+            if cmd in "ML":
+                x, y = v[-2], v[-1]
+            elif cmd in "CQ":
+                x, y = v[-2], v[-1]
+            elif cmd == "A":
+                x, y = v[5], v[6]
+    return "".join(out)
+
+
+def compact(d, nd=1, scale=1.0, dx=0.0, dy=0.0):
+    """Absolute path data as short path data: relative commands, H and V, and no separators that aren't needed.
+
+    Coordinates are rounded to [nd] decimals after the optional [scale] and shift. A relative step is the difference of
+    two rounded points, so rounding never builds up along the path."""
+    r = lambda v: round(v, nd)
+    s, prev, cur, start, last = "", "", (0.0, 0.0), (0.0, 0.0), ""
+    for cmd, args in _CMD.findall(_lines(d)):
+        if cmd == "Z":
+            s, prev, cur, last = s + "z", "", start, "z"
+            continue
+        v = [float(x) for x in re.findall(r"-?\d*\.?\d+", args)]
+        n = _ARGS[cmd]
+        for k in range(0, len(v) - n + 1, n):
+            a = v[k:k + n]
+            if cmd == "A":
+                end = (r(a[5] * scale + dx), r(a[6] * scale + dy))
+                head = [fmt(a[0] * scale, nd), fmt(a[1] * scale, nd), fmt(a[2], nd), fmt(a[3], 0), fmt(a[4], 0)]
+                options = [("A", head + [fmt(end[0], nd), fmt(end[1], nd)]),
+                           ("a", head + [fmt(r(end[0] - cur[0]), nd), fmt(r(end[1] - cur[1]), nd)])]
+            else:
+                pts = [(r(a[i] * scale + dx), r(a[i + 1] * scale + dy)) for i in range(0, n, 2)]
+                end = pts[-1]
+                if cmd == "L" and end[1] == cur[1]:
+                    options = [("H", [fmt(end[0], nd)]), ("h", [fmt(r(end[0] - cur[0]), nd)])]
+                elif cmd == "L" and end[0] == cur[0]:
+                    options = [("V", [fmt(end[1], nd)]), ("v", [fmt(r(end[1] - cur[1]), nd)])]
+                else:
+                    options = [(cmd, [fmt(c, nd) for p in pts for c in p]),
+                               (cmd.lower(), [fmt(r(c - o), nd) for p in pts for c, o in zip(p, cur * len(pts))])]
+            if cmd == "M" and k == 0 and not s:
+                options = options[:1]                 # a path starts at an absolute point
+            tries = [(*_put(s, prev, letter, nums, last), letter) for letter, nums in options]
+            s, prev, last = min(tries, key=lambda t: len(t[0]))
+            if cmd == "M":
+                start = end
+            cur = end
+    return s
+
+
 def vector_of(groups):
     a = []
     for g in groups:
@@ -52,7 +144,7 @@ def vector_of(groups):
         if moved:
             a.append(f'<group android:translateX="{g.tx:.2f}" android:translateY="{g.ty:.2f}" android:scaleX="{g.s:.3f}" android:scaleY="{g.s:.3f}">')
         for p in g.paths:
-            x = f'<path android:pathData="{p.d}"'
+            x = f'<path android:pathData="{compact(p.d)}"'
             if p.fill:
                 x += f' android:fillColor="{p.fill}"'
             if p.evenodd:
