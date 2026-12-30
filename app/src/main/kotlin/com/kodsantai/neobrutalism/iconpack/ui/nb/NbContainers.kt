@@ -157,9 +157,9 @@ fun NbProgressBar(fraction: Float, modifier: Modifier = Modifier) {
 fun NbDialog(onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     Dialog(onDismiss, DialogProperties(usePlatformDefaultWidth = false)) {
         NbSurface(
-        Modifier.safeDrawingPadding().padding(20.dp).widthIn(max = 420.dp).fillMaxWidth(),
-        shadow = NbDimens.shadowLg,
-    ) {
+            Modifier.safeDrawingPadding().padding(20.dp).widthIn(max = 420.dp).fillMaxWidth(),
+            shadow = NbDimens.shadowLg,
+        ) {
             Column(
                 Modifier.verticalScroll(rememberScrollState()).padding(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
