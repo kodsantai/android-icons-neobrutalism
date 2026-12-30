@@ -40,6 +40,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -72,6 +75,7 @@ import com.kodsantai.neobrutalism.iconpack.ui.icons.IconDialogActions
 import com.kodsantai.neobrutalism.iconpack.ui.icons.IconsScreen
 import com.kodsantai.neobrutalism.iconpack.ui.nb.LocalIconLoader
 import com.kodsantai.neobrutalism.iconpack.ui.nb.NbBottomNav
+import com.kodsantai.neobrutalism.iconpack.ui.nb.NbDimens
 import com.kodsantai.neobrutalism.iconpack.ui.nb.NbIconButton
 import com.kodsantai.neobrutalism.iconpack.ui.nb.NbNavItem
 import com.kodsantai.neobrutalism.iconpack.ui.settings.ApplyStepsSheet
@@ -273,8 +277,12 @@ private fun rememberKeyboardVisible(): State<Boolean> {
 @Composable
 private fun PickerBar() {
     val activity = LocalActivity.current
+    val line = NbTheme.colors.outline
+    // A flat bar with a 3dp ink line along its bottom edge.
     Row(
-        Modifier.fillMaxWidth().padding(start = 16.dp, end = 12.dp, top = 12.dp),
+        Modifier.fillMaxWidth()
+            .drawBehind { drawRect(line, Offset(0f, size.height - NbDimens.border.toPx()), Size(size.width, NbDimens.border.toPx())) }
+            .padding(start = 16.dp, end = 12.dp, top = 12.dp, bottom = 15.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

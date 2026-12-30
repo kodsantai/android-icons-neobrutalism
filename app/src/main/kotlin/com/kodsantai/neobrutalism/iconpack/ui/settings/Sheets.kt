@@ -272,7 +272,8 @@ fun LicencesSheet(app: IconPackApp, onDismiss: () -> Unit) {
             Body(stringResource(R.string.trademarks))
             Licence(app, R.string.licence_lawnicons, R.string.licence_lawnicons_body, "licences/apache-2.0.txt")
             Licence(app, R.string.licence_simple_icons, R.string.licence_simple_icons_body, null)
-            Licence(app, R.string.licence_font, R.string.licence_font_body, "licences/space-grotesk-ofl.txt")
+            Licence(app, R.string.licence_font_display, R.string.licence_font_display_body, "licences/bricolage-grotesque-ofl.txt")
+            Licence(app, R.string.licence_font_body_text, R.string.licence_font_body_text_body, "licences/plus-jakarta-sans-ofl.txt")
             Licence(app, R.string.licence_androidx, R.string.licence_androidx_body, "licences/apache-2.0.txt")
         }
     }

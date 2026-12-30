@@ -3,6 +3,8 @@
 package com.kodsantai.neobrutalism.iconpack
 
 import android.content.Intent
+import android.view.KeyEvent
+import android.view.ViewGroup
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
@@ -13,6 +15,8 @@ import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
 import android.graphics.drawable.AdaptiveIconDrawable
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.hasScrollToKeyAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
@@ -20,6 +24,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollToKey
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
@@ -38,6 +43,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.util.ReflectionHelpers
+import org.robolectric.util.ReflectionHelpers.ClassParameter
 
 @RunWith(RobolectricTestRunner::class)
 class ScreenshotTest {
@@ -45,10 +52,12 @@ class ScreenshotTest {
     private val options = RoborazziOptions(compareOptions = RoborazziOptions.CompareOptions(changeThreshold = 0.002f))
     @get:Rule val compose = createEmptyComposeRule()
 
-    private fun launch(theme: ThemeMode, intent: Intent = Intent(testApp, MainActivity::class.java)) {
+    private fun launch(
+        theme: ThemeMode,
+        intent: Intent = Intent(testApp, MainActivity::class.java),
+    ): ActivityScenario<MainActivity> {
         testApp.prefs.setTheme(theme)
-        ActivityScenario.launch<MainActivity>(intent)
-        compose.waitForGrid()
+        return ActivityScenario.launch<MainActivity>(intent).also { compose.waitForGrid() }
     }
 
     private fun shoot(name: String) {
@@ -204,12 +213,33 @@ class ScreenshotTest {
         shoot("request_sheet")
     }
 
+    /** A grouped row with keyboard focus draws the ring inside its bounds. */
+    @Test fun `settings row focused`() {
+        val scenario = launch(ThemeMode.LIGHT)
+        settings()
+        // Buttons only take focus in keyboard mode. Robolectric starts in touch mode and without window focus.
+        scenario.onActivity {
+            val root = ReflectionHelpers.callInstanceMethod<Any>(it.window.decorView, "getViewRootImpl")
+            ReflectionHelpers.callInstanceMethod<Any>(root, "windowFocusChanged", ClassParameter.from(Boolean::class.java, true))
+            ReflectionHelpers.callInstanceMethod<Any>(root, "ensureTouchMode", ClassParameter.from(Boolean::class.java, false))
+            it.findViewById<ViewGroup>(android.R.id.content).getChildAt(0).requestFocus()
+            it.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_SHIFT_LEFT))
+            it.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_SHIFT_LEFT))
+        }
+        compose.waitForIdle()
+        // Entering keyboard mode focuses the first control, which can scroll the list, so scroll afterwards.
+        compose.onNode(hasScrollToKeyAction()).performScrollToKey("version")
+        compose.onNodeWithText("Licences").performSemanticsAction(SemanticsActions.RequestFocus)
+        compose.onNodeWithText("Licences").assertIsFocused()
+        shoot("settings_row_focused")
+    }
+
     @Test fun licences() {
         launch(ThemeMode.LIGHT)
         settings()
         compose.onNode(hasScrollToKeyAction()).performScrollToKey("version")
         compose.onNodeWithText("Licences").performClick()
-        compose.waitForText("Space Grotesk")
+        compose.waitForText("Bricolage Grotesque")
         shoot("licences")
     }
 

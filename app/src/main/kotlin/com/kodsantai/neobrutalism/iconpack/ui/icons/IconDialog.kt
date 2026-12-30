@@ -181,21 +181,25 @@ private fun PreviewBackdrop(background: PreviewBackground, modifier: Modifier) =
 
 /** Stands in for a real wallpaper, which would need a permission to read. */
 @Composable
-private fun WallpaperPattern(modifier: Modifier) = Canvas(modifier) {
-    val ink = Color(0xFF111111)
-    val line = Stroke(3.dp.toPx())
-    val w = size.width
-    drawRect(Color(0xFF7DB3FF))
-    fun disc(color: Color, x: Float, y: Float, r: Float) {
-        drawCircle(color, r * w, Offset(x * w, y * w))
-        drawCircle(ink, r * w, Offset(x * w, y * w), style = line)
-    }
-    disc(Color(0xFFFFD02F), 0.12f, 0.14f, 0.24f)
-    disc(Color(0xFFFF7BC0), 0.95f, 0.85f, 0.32f)
-    rotate(-18f) {
-        val topLeft = Offset(-0.2f * w, 0.62f * w)
-        val band = Size(1.4f * w, 0.18f * w)
-        drawRect(Color(0xFF54D65B), topLeft, band)
-        drawRect(ink, topLeft, band, style = line)
+private fun WallpaperPattern(modifier: Modifier) {
+    // The accents are the same in both themes.
+    val colors = NbTheme.colors
+    Canvas(modifier) {
+        val ink = colors.onColour
+        val line = Stroke(3.dp.toPx())
+        val w = size.width
+        drawRect(colors.info)
+        fun disc(color: Color, x: Float, y: Float, r: Float) {
+            drawCircle(color, r * w, Offset(x * w, y * w))
+            drawCircle(ink, r * w, Offset(x * w, y * w), style = line)
+        }
+        disc(colors.primary, 0.12f, 0.14f, 0.24f)
+        disc(colors.accent, 0.95f, 0.85f, 0.32f)
+        rotate(-18f) {
+            val topLeft = Offset(-0.2f * w, 0.62f * w)
+            val band = Size(1.4f * w, 0.18f * w)
+            drawRect(colors.success, topLeft, band)
+            drawRect(ink, topLeft, band, style = line)
+        }
     }
 }

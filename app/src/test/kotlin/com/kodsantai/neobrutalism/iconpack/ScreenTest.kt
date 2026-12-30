@@ -14,6 +14,7 @@ import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.hasScrollToKeyAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
@@ -21,6 +22,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performScrollToKey
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTextInput
@@ -155,8 +157,9 @@ class ScreenTest {
         compose.onNodeWithText("My apps").performClick()
         compose.onNode(hasSetTextAction()).performTextInput("zzzz")
         openSettings()
-        scrollSettingsTo("category:weather")
-        compose.onNodeWithText("Weather").performClick()
+        scrollSettingsTo("category_list")
+        // The categories are one tall card, so its row can sit under the floating navigation. Click it by action.
+        compose.onNodeWithText("Weather").performSemanticsAction(SemanticsActions.OnClick)
         compose.waitForText("92 icons")
         compose.chip("Weather").assertIsSelected()
         compose.onNodeWithText("Icons").assertIsSelected()

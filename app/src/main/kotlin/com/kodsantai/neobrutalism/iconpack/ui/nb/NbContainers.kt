@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -39,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
@@ -70,34 +72,68 @@ fun NbHeading(text: String, modifier: Modifier = Modifier) {
     Text(text, modifier.semantics { heading() }, style = NbType.heading, color = NbTheme.colors.text)
 }
 
-/** A full-width row card with an optional leading slot. */
+/**
+ * A full-width row with an optional leading slot. On its own it is a card. With [grouped] it is only the row, for
+ * use inside [NbListGroup].
+ */
 @Composable
 fun NbListRow(
     title: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
+    grouped: Boolean = false,
     leading: (@Composable () -> Unit)? = null,
 ) {
-    val colors = NbTheme.colors
     val interactions = remember { MutableInteractionSource() }
-    NbSurface(
-        modifier.fillMaxWidth()
-            .clickable(interactions, indication = null, role = Role.Button, onClick = onClick),
-        interactions = interactions,
-    ) {
-        Row(
-            Modifier.heightIn(min = 60.dp).padding(horizontal = 16.dp, vertical = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            leading?.invoke()
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(title, style = NbType.heading.copy(fontSize = NbType.body.fontSize), color = colors.text)
-                if (subtitle != null) Text(subtitle, style = NbType.small, color = colors.textMuted)
-            }
-            NbIcon(R.drawable.nb_ic_chevron_right, colors.text)
+    val click = modifier.fillMaxWidth()
+        .clickable(interactions, indication = null, role = Role.Button, onClick = onClick)
+    if (grouped) {
+        val depth by interactions.pressDepth()
+        val focused by interactions.collectIsFocusedAsState()
+        // The ring is drawn inside the row, so the card around the group can't clip it.
+        val ring = if (focused) Modifier.border(NbDimens.focusRing, NbTheme.colors.focusRing, RectangleShape) else Modifier
+        Box(click.then(ring)) {
+            Box(
+                Modifier.graphicsLayer {
+                    translationX = 2.dp.toPx() * depth
+                    translationY = 2.dp.toPx() * depth
+                },
+            ) { ListRowContent(title, subtitle, leading) }
         }
+    } else {
+        NbSurface(click, interactions = interactions) { ListRowContent(title, subtitle, leading) }
+    }
+}
+
+/** Rows in one card, split by 2dp dividers. Each row is drawn with `NbListRow(grouped = true)`. */
+@Composable
+fun NbListGroup(count: Int, modifier: Modifier = Modifier, row: @Composable (Int) -> Unit) {
+    NbSurface(modifier.fillMaxWidth()) {
+        // Inside the card's border, so a row's focus ring isn't drawn under it.
+        Column(Modifier.padding(NbDimens.border)) {
+            for (index in 0 until count) {
+                if (index > 0) Box(Modifier.fillMaxWidth().height(NbDimens.chipBorder).background(NbTheme.colors.outline))
+                row(index)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ListRowContent(title: String, subtitle: String?, leading: (@Composable () -> Unit)?) {
+    val colors = NbTheme.colors
+    Row(
+        Modifier.heightIn(min = 60.dp).padding(horizontal = 16.dp, vertical = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        leading?.invoke()
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(title, style = NbType.rowTitle, color = colors.text)
+            if (subtitle != null) Text(subtitle, style = NbType.small, color = colors.textMuted)
+        }
+        NbIcon(R.drawable.nb_ic_chevron_right, colors.text)
     }
 }
 
@@ -133,7 +169,10 @@ fun NbProgressBar(fraction: Float, modifier: Modifier = Modifier) {
 @Composable
 fun NbDialog(onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     Dialog(onDismiss, DialogProperties(usePlatformDefaultWidth = false)) {
-        NbSurface(Modifier.safeDrawingPadding().padding(20.dp).widthIn(max = 420.dp).fillMaxWidth()) {
+        NbSurface(
+            Modifier.safeDrawingPadding().padding(20.dp).widthIn(max = 420.dp).fillMaxWidth(),
+            shadow = NbDimens.shadowLg,
+        ) {
             Column(
                 Modifier.verticalScroll(rememberScrollState()).padding(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -173,7 +212,7 @@ fun NbBottomSheet(title: String, onDismiss: () -> Unit, content: @Composable Col
                 Modifier.align(Alignment.CenterHorizontally).size(width = 44.dp, height = 6.dp)
                     .background(colors.outline, RectangleShape),
             )
-            Text(title, Modifier.semantics { heading() }, style = NbType.title, color = colors.text)
+            Text(title, Modifier.semantics { heading() }, style = NbType.sheetTitle, color = colors.text)
             content()
         }
     }
