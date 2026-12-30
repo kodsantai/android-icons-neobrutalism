@@ -124,6 +124,54 @@ def merge(arcticons, lawnicons, arc_svg, law_svg, excluded=()):
     return final
 
 
+# ---------- component overrides
+
+OVERRIDES = DATA / "component_overrides.tsv"
+COMPONENT = re.compile(r"ComponentInfo\{(\w+(?:\.\w+)+)/([\w.$-]+)\}")
+CALENDAR = "generic:calendar"
+
+
+def load_overrides(text):
+    """Rows of component_overrides.tsv as [(package, class, drawable, reason, force)], and the problems found.
+
+    Columns: `ComponentInfo{package/class}`, our drawable, a reason such as `generic:camera` or `variant-of:whatsapp`, and
+    optionally `force`. A bare package is not accepted: nothing here can tell which activity is its launcher."""
+    rows_, problems, seen = [], [], set()
+    for n, line in enumerate(text.splitlines(), 1):
+        if not line.strip() or line.startswith("#"):
+            continue
+        f = line.split("\t")
+        where = f"component_overrides.tsv line {n}"
+        m = COMPONENT.fullmatch(f[0])
+        if not m:
+            problems.append(f"{where}: malformed component {f[0]!r}, it must be ComponentInfo{{package/class}}")
+        elif len(f) < 3 or not f[1].strip() or not f[2].strip():
+            problems.append(f"{where}: needs a drawable and a reason")
+        elif len(f) > 4 or (len(f) == 4 and f[3] not in ("", "force")):
+            problems.append(f"{where}: the fourth column can only be `force`")
+        elif (m[1], m[2]) in seen:
+            problems.append(f"{where}: duplicate component {f[0]}")
+        else:
+            seen.add((m[1], m[2]))
+            rows_.append((m[1], m[2], f[1].strip(), f[2].strip(), len(f) == 4 and f[3] == "force"))
+    return rows_, problems
+
+
+def override_problems(overrides, final, icons):
+    """Overrides whose drawable doesn't exist, or that replace a component an upstream source already maps.
+
+    [final] is what Arcticons and Lawnicons map, and [icons] the names of every icon in the pack."""
+    problems = []
+    for p, c, d, reason, force in overrides:
+        if rename(d) not in icons:
+            problems.append(f"override {p}/{c}: no icon named {d}")
+        elif reason == CALENDAR and not (d.endswith("_31") and all(f"{d[:-2]}{day}" in icons for day in range(1, 32))):
+            problems.append(f"override {p}/{c}: a calendar needs a drawable like calendar_31 with all 31 pages")
+        if (p, c) in final and not force:
+            problems.append(f"override {p}/{c}: already mapped to {final[(p, c)][0]}, add `force` to replace it")
+    return problems
+
+
 def calendar_prefixes(cals, svg):
     """Prefixes of the calendar icons that have all 31 days, in the order the appfilter lists them."""
     prefixes = list(dict.fromkeys(p for _, _, p in cals if p))
@@ -188,10 +236,15 @@ def sort_key(name):
     return "".join(c for c in s if not unicodedata.combining(c)).casefold(), name
 
 
-def main():
+def load_sources():
+    """What the generator reads: Arcticons and Lawnicons components, calendars and glyphs."""
     arc_items, arc_cals = parse_appfilter((ARCTICONS / "appfilter.xml").read_text("utf8"), label="arcticons")
     law_items, _ = parse_appfilter((LAWNICONS / "appfilter.xml").read_text("utf8"), label="lawnicons")
-    arc_svg, law_svg = glyphs(ARCTICONS), glyphs(LAWNICONS)
+    return arc_items, arc_cals, law_items, glyphs(ARCTICONS), glyphs(LAWNICONS)
+
+
+def main():
+    arc_items, arc_cals, law_items, arc_svg, law_svg = load_sources()
     excluded = {r[0] for r in rows("exclude.txt")}
     final = merge(arc_items, law_items, arc_svg, law_svg, excluded)
     items = [(p, c, d, n) for (p, c), (d, _, n) in final.items()]
@@ -285,7 +338,17 @@ def main():
     tsv("catalog.tsv", [(d, clean(icons[d][0]), icons[d][1], versions[d], "|".join(map(clean, icons[d][2])), icons[d][3]) for d in order])
     count = Counter(v[1] for v in icons.values())
     tsv("categories.tsv", [(c, TITLES[c], count[c]) for c in ORDER if count[c]])
-    comps = sorted((p, c, rename(d)) for p, c, d, _ in items if rename(d) in index and "." in p)   # upstream lists letters as fake packages
+    mapped_to = {(p, c): rename(d) for p, c, d, _ in items if rename(d) in index and "." in p}   # upstream lists letters as fake packages
+    overrides, bad = load_overrides(OVERRIDES.read_text("utf8") if OVERRIDES.exists() else "")
+    bad += override_problems(overrides, final, set(icons))
+    if bad:
+        sys.exit("\n".join(bad[:20]))
+    extra_cals = []
+    for p, c, d, reason, _ in overrides:
+        mapped_to[(p, c)] = rename(d)
+        if reason == CALENDAR:
+            extra_cals.append((p, c, d[:-2]))
+    comps = sorted((p, c, d) for (p, c), d in mapped_to.items())
     short = lambda p, c: c[len(p):] if c.startswith(p + ".") else c
     tsv("components.tsv", [(p, short(p, c), index[d]) for p, c, d in comps])
     old = OUT / "assets" / "meta.tsv"
@@ -296,7 +359,7 @@ def main():
     x = ['<?xml version="1.0" encoding="utf-8"?>', "<resources>",
          "  <iconback " + " ".join(f'img{i}="iconback_{i}"' for i in range(1, len(BACK_COLORS) + 1)) + "/>",
          '  <iconmask img1="iconmask"/>', '  <iconupon img1="iconupon"/>', '  <scale factor="0.62"/>']
-    x += [f'  <calendar component="ComponentInfo{{{p}/{c}}}" prefix="{k}"/>' for p, c, k in sorted(set(arc_cals)) if k in cal_prefixes]
+    x += [f'  <calendar component="ComponentInfo{{{p}/{c}}}" prefix="{k}"/>' for p, c, k in sorted(set(arc_cals) | set(extra_cals)) if k in cal_prefixes]
     x += [f'  <item component="ComponentInfo{{{p}/{c}}}" drawable="{d}"/>' for p, c, d in comps]
     y = ['<?xml version="1.0" encoding="utf-8"?>', "<resources>", "  <version>1</version>"]
     for c in ORDER:
@@ -308,6 +371,7 @@ def main():
             (OUT / sub / f).write_text("\n".join(lines + ["</resources>", ""]), "utf8")
 
     by_source = Counter(v[3] for v in icons.values())
+    print(f"{len(overrides)} component overrides")
     print(f"{app_icons} app icons ({mapped} mapped, {app_icons - mapped} only in the picker) + {len(icons) - app_icons} original, "
           f"{len(comps)} components, {len({p for p, _, _ in comps})} packages, other {count['other'] / app_icons:.0%}, "
           f"sources {dict(by_source)}")

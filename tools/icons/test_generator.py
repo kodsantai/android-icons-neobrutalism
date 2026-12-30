@@ -151,5 +151,55 @@ class MergeTest(unittest.TestCase):
         self.assertEqual("Notion", build.calendar_label("notion_calendar_"))
 
 
+class OverridesTest(unittest.TestCase):
+    ROW = "ComponentInfo{com.vendor.cam/com.vendor.cam.Main}\tgeneric_camera\tgeneric:camera"
+    icons = {"generic_camera", "whatsapp", "calendar_31"} | {f"calendar_{d}" for d in range(1, 32)}
+
+    def test_rows_comments_and_the_force_column(self):
+        text = "# a comment\n\n" + self.ROW + "\nComponentInfo{a.b/a.b.X}\twhatsapp\tvariant-of:whatsapp\tforce\n"
+        rows, problems = build.load_overrides(text)
+        self.assertEqual([], problems)
+        self.assertEqual([("com.vendor.cam", "com.vendor.cam.Main", "generic_camera", "generic:camera", False),
+                          ("a.b", "a.b.X", "whatsapp", "variant-of:whatsapp", True)], rows)
+
+    def test_a_bare_package_is_rejected(self):
+        _, problems = build.load_overrides("com.vendor.cam\tgeneric_camera\tgeneric:camera")
+        self.assertTrue(any("malformed component" in p for p in problems), problems)
+
+    def test_a_reason_is_required(self):
+        for line in ("ComponentInfo{a.b/a.b.X}\tgeneric_camera", "ComponentInfo{a.b/a.b.X}\tgeneric_camera\t "):
+            self.assertTrue(any("needs a drawable and a reason" in p for p in build.load_overrides(line)[1]), line)
+
+    def test_duplicates_and_unknown_columns(self):
+        self.assertTrue(any("duplicate" in p for p in build.load_overrides(self.ROW + "\n" + self.ROW)[1]))
+        self.assertTrue(any("force" in p for p in build.load_overrides(self.ROW + "\tmaybe")[1]))
+
+    def test_the_drawable_must_exist(self):
+        rows, _ = build.load_overrides("ComponentInfo{a.b/a.b.X}\tno_such_icon\tgeneric:camera")
+        self.assertTrue(any("no icon named no_such_icon" in p for p in build.override_problems(rows, {}, self.icons)))
+        rows, _ = build.load_overrides(self.ROW)
+        self.assertEqual([], build.override_problems(rows, {}, self.icons))
+
+    def test_an_upstream_component_needs_force(self):
+        final = {("com.vendor.cam", "com.vendor.cam.Main"): ("camera", "arcticons", "Camera")}
+        rows, _ = build.load_overrides(self.ROW)
+        self.assertTrue(any("already mapped to camera" in p for p in build.override_problems(rows, final, self.icons)))
+        rows, _ = build.load_overrides(self.ROW + "\tforce")
+        self.assertEqual([], build.override_problems(rows, final, self.icons))
+
+    def test_a_calendar_needs_all_its_pages(self):
+        ok, _ = build.load_overrides("ComponentInfo{a.b/a.b.Cal}\tcalendar_31\tgeneric:calendar")
+        self.assertEqual([], build.override_problems(ok, {}, self.icons))
+        bad, _ = build.load_overrides("ComponentInfo{a.b/a.b.Cal}\tgeneric_camera\tgeneric:calendar")
+        self.assertTrue(any("calendar needs" in p for p in build.override_problems(bad, {}, self.icons)))
+        self.assertTrue(any("calendar needs" in p for p in build.override_problems(ok, {}, self.icons - {"calendar_7"})))
+
+    def test_the_shipped_file_is_valid(self):
+        rows, problems = build.load_overrides(build.OVERRIDES.read_text("utf8"))
+        self.assertEqual([], problems)
+        self.assertGreater(len(rows), 400)
+        self.assertTrue(all(r[3].split(":")[0] in ("generic", "variant-of") for r in rows))
+
+
 if __name__ == "__main__":
     unittest.main()

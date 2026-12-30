@@ -20,6 +20,11 @@ Arcticons copy.
    dropped, and its components use the Arcticons icon.
 3. **Originals** (`original.py`): folders, app drawers and miscellaneous icons.
 
+After that, `data/component_overrides.tsv` adds components for common OEM and regional apps: system apps mapped to a
+generic icon of this pack (`generic:camera`) and other builds of an app we already draw (`variant-of:whatsapp`). Each row
+is a full `ComponentInfo{package/class}`, one of our own drawables and a reason. `check.py` rejects a missing drawable,
+a duplicate, a missing reason and a component that Arcticons or Lawnicons already map, unless the row says `force`.
+
 For each component (package and full class name) the first source that maps it wins. `catalog.tsv` has a sixth column,
 `source`, and `meta.tsv` says `schema 2`. `migrate_names.py` points the data files below at the surviving names, and can
 be run again after changing the sources.
@@ -35,6 +40,7 @@ Change these files in `data/` instead:
 | `name_overrides.tsv` | `drawable`, `display name` |
 | `featured.txt` | well-known icons, shown first in their category |
 | `exclude.txt` | icons to drop, for example after a trademark request |
+| `component_overrides.tsv` | extra components mapped to our own icons, see above |
 | `dark_tiles.txt` | apps that get a dark tile with white lines although their brand colour is not black |
 | `versions.tsv` | first version of each icon, generated, append-only |
 

@@ -111,6 +111,15 @@ class CheckTest(unittest.TestCase):
         self.assertEqual({"arcticons", "lawnicons", "original"}, {r[5] for r in rows})
         self.assertEqual("2", dict(l.split("\t") for l in (OUT / "assets/meta.tsv").read_text("utf8").splitlines())["schema"])
 
+    def test_override_missing_from_the_appfilter(self):
+        rows, _ = build.load_overrides(build.OVERRIDES.read_text("utf8"))
+        p, c, d, _, _ = rows[0]
+        item = f'  <item component="ComponentInfo{{{p}/{c}}}" drawable="{d}"/>\n'
+        self.broken("res/xml/appfilter.xml", lambda s: s.replace(item, ""), "is not in the appfilter")
+
+    def test_too_few_packages(self):
+        self.assertTrue(any("packages in the appfilter" in m for m in check.check(self.base, min_packages=10**6)))
+
     def test_pointed_line(self):
         self.broken("res/drawable/whatsapp.xml", lambda s: s.replace('android:strokeLineJoin="round"', "", 1), "round corners")
 
