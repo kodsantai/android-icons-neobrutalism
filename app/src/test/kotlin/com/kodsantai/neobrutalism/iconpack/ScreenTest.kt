@@ -202,7 +202,7 @@ class ScreenTest {
         scrollSettingsTo("category_list")
         // The categories are one tall card, so its row can sit under the floating navigation. Click it by action.
         compose.onNodeWithText("Weather").performSemanticsAction(SemanticsActions.OnClick)
-        compose.waitForText("104 icons")
+        compose.waitForText("123 icons")
         compose.chip("Weather").assertIsSelected()
         compose.onNodeWithText("Icons").assertIsSelected()
     }
