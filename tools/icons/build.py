@@ -201,6 +201,15 @@ def main():
         names[d][n] += 1
         packages[d].append(p)
         votes[d][category_of(n, d, p)] += 1
+    # Lawnicons names its apps with care, so its names are tried for the title and kept as aliases: the names it gave
+    # the same drawable, and the names it gave components that Arcticons drew with another drawable
+    same_name, known_as = defaultdict(Counter), defaultdict(Counter)
+    for p, c, d, n in law_items:
+        hit = final.get((p, c))
+        if n and d not in excluded:
+            same_name[d][n] += 1
+        if hit and hit[1] == "arcticons" and n and hit[0] not in excluded:
+            known_as[hit[0]][n] += 1
     name_over, cat_over = dict(rows("name_overrides.tsv")), dict(rows("category_overrides.tsv"))
     cal_prefixes = calendar_prefixes(arc_cals, arc_svg)
     pages = {f"{p}{d}": (p, d) for p in cal_prefixes for d in range(1, 32)}
@@ -213,9 +222,11 @@ def main():
         out, src = rename(d), source_of[d]
         ranked = [n for n, _ in names[d].most_common()]
         # "native name ~~ Latin name": show the Latin one, keep both searchable
-        parts = [x.strip() for n in ranked for x in n.split("~~")]
+        known, extra = [n for n, _ in known_as[d].most_common()], [n for n, _ in same_name[d].most_common()]
+        parts = [x.strip() for n in known + extra + ranked for x in n.split("~~")]
         own = [n for n in parts if slug(n) in (slug(d), slug(d.removeprefix("generic_")))]
-        title = name_over.get(out) or (own or [ranked[0].split("~~")[-1].strip()])[0]
+        fallback = (known or extra or ranked)[0].split("~~")[-1].strip()
+        title = name_over.get(out) or (own or [fallback])[0]
         cat = cat_over.get(out) or min(votes[d], key=lambda c: (c == "other", -votes[d][c], ORDER.index(c)))
         art, width = (arc_svg if src == "arcticons" else law_svg)[d], render.UPSTREAM_WIDTH[src]
         if out in original.BRANDS and src == "lawnicons":
