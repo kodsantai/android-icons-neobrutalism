@@ -1,19 +1,27 @@
 #!/usr/bin/env python3
 """Fails when the generated pack is incomplete or a launcher could not use it."""
-import re, subprocess, sys
+import functools, re, subprocess, sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
-from build import KEYWORDS, OUT, ORDER, ROOT, SOURCES, rename, rows
+from build import KEYWORDS, OUT, ORDER, OVERRIDES, ROOT, SOURCES, load_overrides, load_sources, merge, override_problems, rename, rows
 from style import INK, MIN_CONTRAST, MIN_CONTRAST_WHITE, WHITE, contrast, contrast_white
 
 MIN_APP_ICONS = 18_000
+MIN_PACKAGES = 40_000
 MAX_OTHER = .35
 MAX_PATH = 8000
 A = "{http://schemas.android.com/apk/res/android}"
 ALLOWED = {"vector", "group", "path"}
 
 
-def check(out=OUT, previous=None, min_icons=MIN_APP_ICONS, excluded=()):
+@functools.lru_cache(maxsize=None)
+def upstream_components():
+    """The components Arcticons and Lawnicons map, which an override may not replace without `force`."""
+    arc_items, _, law_items, arc_svg, law_svg = load_sources()
+    return merge(arc_items, law_items, arc_svg, law_svg, {r[0] for r in rows("exclude.txt")})
+
+
+def check(out=OUT, previous=None, min_icons=MIN_APP_ICONS, excluded=(), min_packages=MIN_PACKAGES):
     bad = []
     fail = lambda cond, msg: bad.append(msg) if cond else None
     read = lambda f: [l.split("\t") for l in (out / "assets" / f).read_text("utf8").splitlines()]
@@ -45,6 +53,15 @@ def check(out=OUT, previous=None, min_icons=MIN_APP_ICONS, excluded=()):
         fail(not re.fullmatch(r"ComponentInfo\{\w+(\.\w+)+/(?!\.)[\w.$-]+\}", c), f"malformed component: {c}")
         fail(i.get("drawable") not in files, f"appfilter points to missing {i.get('drawable')}")
         seen.add(c)
+    packages = {m[1] for i in af.iter("item") if (m := re.match(r"ComponentInfo\{([^/]+)/", i.get("component", "")))}
+    fail(len(packages) < min_packages, f"only {len(packages)} packages in the appfilter, need {min_packages}")
+    overrides, problems = load_overrides(OVERRIDES.read_text("utf8") if OVERRIDES.exists() else "")
+    problems += override_problems(overrides, upstream_components(), set(names))
+    bad.extend(problems)
+    placed = {i.get("component"): i.get("drawable") for i in af.iter("item")}
+    for p, c, d, _, force in overrides:
+        if force or (p, c) not in upstream_components():
+            fail(placed.get(f"ComponentInfo{{{p}/{c}}}") != rename(d), f"override {p}/{c} is not in the appfilter as {d}")
     masks = [v for t in ("iconback", "iconmask", "iconupon") for e in af.iter(t) for v in e.attrib.values()]
     fail(len(masks) < 3 or any(not (out / f"res/drawable-nodpi/{m}.png").exists() for m in masks), "mask images missing")
     fail({i.get("drawable") for i in ET.parse(out / "res/xml/drawable.xml").getroot().iter("item")} != set(names), "drawable.xml does not match the catalog")
