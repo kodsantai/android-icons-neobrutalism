@@ -65,7 +65,7 @@ class ScreenTest {
         launch()
         compose.onNodeWithText("Icons").assertIsSelected()
         compose.chip("All").assertIsSelected()
-        compose.onAllNodesWithText("20,703 icons").assertCountEquals(1)
+        compose.onAllNodesWithText("20,753 icons").assertCountEquals(1)
         compose.onAllNodesWithText("Latest").assertCountEquals(0)
     }
 
@@ -106,7 +106,7 @@ class ScreenTest {
         compose.onNodeWithContentDescription("Clear search").performClick()
 
         scenario.recreate()
-        compose.waitForText("20,703 icons")
+        compose.waitForText("20,753 icons")
         compose.chip("Favourites").performClick()
         compose.waitForText("1 icon")
         compose.icon("WhatsApp").assertExists()
@@ -160,17 +160,17 @@ class ScreenTest {
         compose.chip("Favourites").performClick()
         compose.waitForText("No favourites yet")
         compose.onNodeWithText("Browse all icons").performClick()
-        compose.waitForText("20,703 icons")
+        compose.waitForText("20,753 icons")
 
         compose.onNode(hasSetTextAction()).performTextInput("zzzzqq")
         compose.waitForText("Nothing found")
         compose.onNodeWithText("Clear search").performClick()
-        compose.waitForText("20,703 icons")
+        compose.waitForText("20,753 icons")
 
         compose.onNodeWithText("My apps").performClick()
         compose.waitForText("No matches on this phone")
         compose.onNodeWithText("Turn off My apps").performClick()
-        compose.waitForText("20,703 icons")
+        compose.waitForText("20,753 icons")
     }
 
     @Test fun `dialog walks the current list and copies the name`() {
