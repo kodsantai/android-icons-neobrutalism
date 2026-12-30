@@ -7,6 +7,12 @@ from glyph import parse
 from style import DARK, INK, MIN_CONTRAST, PALETTE, WHITE, contrast, contrast_white, look, tile_for
 
 
+def split_glyph(xml):
+    """A drawable's text as the tile, which is its first two paths, and the drawing after it."""
+    i = xml.index("<path", xml.index("<path", xml.index("<path") + 1) + 1)
+    return xml[:i], xml[i:]
+
+
 class CheckTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -73,14 +79,14 @@ class CheckTest(unittest.TestCase):
 
     def test_white_lines_on_a_light_tile(self):
         def edit(s):
-            head, tail = s.split("<group", 1)
-            return head + "<group" + tail.replace("#111111", "#FFFFFF")
+            head, tail = split_glyph(s)
+            return head + tail.replace("#111111", "#FFFFFF")
         self.broken("res/drawable/whatsapp.xml", edit, "white lines are hard to see")
 
     def test_white_lines_on_a_dark_tile_are_fine(self):
         text = (self.base / "res/drawable/whatsapp.xml").read_text("utf8")
-        head, tail = text.split("<group", 1)
-        dark = (head.replace("#25D366", DARK) + "<group" + tail.replace("#111111", "#FFFFFF"))
+        head, tail = split_glyph(text)
+        dark = head.replace("#25D366", DARK) + tail.replace("#111111", "#FFFFFF")
         f = self.base / "res/drawable/whatsapp.xml"
         try:
             f.write_text(dark, "utf8")
