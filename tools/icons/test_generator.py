@@ -1,7 +1,7 @@
 """Reading Arcticons, merging it with Lawnicons, and drawing it. Run: python3 -m unittest discover tools/icons"""
 import io, re, unittest
 import svgelements as se
-import build, render
+import apps, build, render
 from glyph import parse
 from style import INK, WHITE
 
@@ -263,7 +263,7 @@ class OverridesTest(unittest.TestCase):
         rows, problems = build.load_overrides(build.OVERRIDES.read_text("utf8"))
         self.assertEqual([], problems)
         self.assertGreater(len(rows), 400)
-        self.assertTrue(all(r[3].split(":")[0] in ("generic", "variant-of") for r in rows))
+        self.assertTrue(all(r[3].split(":")[0] in ("generic", "variant-of", "original") for r in rows))
 
 
 class CategoryTest(unittest.TestCase):
@@ -292,6 +292,30 @@ class CategoryTest(unittest.TestCase):
         self.assertEqual("spotify", build.ALTERNATIVE.sub("", "spotify_alt_2"))
         self.assertEqual("qq", build.ALTERNATIVE.sub("", "qq_2"))
         self.assertEqual("matrix", build.ALTERNATIVE.sub("", "matrix"))
+
+
+class AppsTest(unittest.TestCase):
+    def test_every_drawing_is_valid_and_has_a_launcher_component(self):
+        rows, _ = build.load_overrides(build.OVERRIDES.read_text("utf8"))
+        mapped = {r[2] for r in rows if r[3].startswith("original:")}
+        self.assertGreaterEqual(len(apps.APPS), 50)
+        self.assertEqual(set(apps.APPS), mapped)
+        for d, (title, cat, aliases, art) in apps.APPS.items():
+            self.assertRegex(d, r"[a-z][a-z0-9_]*", d)
+            self.assertIn(cat, build.ORDER, d)
+            self.assertNotEqual("other", cat, d)
+            self.assertTrue(title, d)
+            self.assertIn('viewBox="0 0 48 48"', art, d)
+            self.assertGreater(len(parse(art)), 0, d)
+
+    def test_a_drawing_is_line_art_of_width_one(self):
+        for d, (_, _, _, art) in apps.APPS.items():
+            self.assertIn('stroke-width="1"', art, d)
+            self.assertIn('stroke-linecap="round"', art, d)
+
+    def test_a_drawing_does_not_reuse_an_upstream_name(self):
+        arc, _ = build.parse_appfilter((build.ARCTICONS / "appfilter.xml").read_text("utf8"), label="arcticons")
+        self.assertEqual(set(), set(apps.APPS) & {d for _, _, d, _ in arc})
 
 
 if __name__ == "__main__":

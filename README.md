@@ -41,7 +41,7 @@ Needs JDK 21 and the Android SDK (platform 37).
 ## Licence
 
 The app is licensed GPL-3.0, see [LICENSE](LICENSE). The icons are CC BY-SA 4.0 where they are based on Arcticons and
-Apache-2.0 where they are based on Lawnicons; our own folders, app drawers and miscellaneous icons are original. The
+Apache-2.0 where they are based on Lawnicons; our own folders, app drawers, miscellaneous icons and popular-app icons are original, drawn for this pack and licensed CC BY-SA 4.0. The
 fonts are OFL-1.1. The catalog records the source of each icon.
 
 Icons are based on Arcticons by the Arcticons Team and contributors (github.com/Arcticons-Team/Arcticons), licensed CC BY-SA 4.0 (creativecommons.org/licenses/by-sa/4.0). Changes: lines redrawn thinner in black (white on dark tiles) and placed on colour tiles with a hard shadow. These modified icons are licensed CC BY-SA 4.0. App mapping from Arcticons, GPL-3.0.

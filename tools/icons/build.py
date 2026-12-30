@@ -9,7 +9,7 @@ from multiprocessing import Pool
 from pathlib import Path
 from html import unescape
 from xml.sax.saxutils import escape
-import original, render
+import apps, original, render
 from style import INK, tile_for
 
 HERE = Path(__file__).resolve().parent
@@ -305,6 +305,13 @@ def main():
         tile, line = tile_for(d, ranked, packages[d], cat)
         jobs.append((out, art, tile, line, width))
         tile_inputs[out] = (len(jobs) - 1, d, ranked, packages[d])
+    # Original drawings of popular apps that neither upstream set covers. Their components are in component_overrides.tsv.
+    for d, (title, cat, aliases, art) in sorted(apps.APPS.items()):
+        if d in icons:
+            sys.exit(f"apps.py: {d} is already an icon of the pack")
+        icons[d] = (title, cat, aliases, "original")
+        tile, line = tile_for(d, [title], [], cat)
+        jobs.append((d, art, tile, line, render.UPSTREAM_WIDTH["arcticons"]))
     mapped = len(icons)
 
     # Arcticons icons no component points to are still offered in the picker. They are sorted by what their name says.

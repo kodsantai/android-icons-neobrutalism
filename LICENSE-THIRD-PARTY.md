@@ -18,6 +18,6 @@ Icons are based on Arcticons by the Arcticons Team and contributors (github.com/
 
 The same text is in the app, under Settings, Licences. Each icon dialog names the source of its icon, and the sixth column of `catalog.tsv` records it (`arcticons`, `lawnicons` or `original`). Icons derived from Lawnicons stay Apache-2.0. The app itself is GPL-3.0, see `LICENSE`.
 
-Folder, app drawer and miscellaneous artwork is original (`tools/icons/original.py`).
+Folder, app drawer and miscellaneous artwork is original (`tools/icons/original.py`), and so are the line drawings of popular apps in `tools/icons/apps.py`. Our original artwork is licensed CC BY-SA 4.0.
 
 App names and logos belong to their owners. This project is not affiliated with or endorsed by them.
