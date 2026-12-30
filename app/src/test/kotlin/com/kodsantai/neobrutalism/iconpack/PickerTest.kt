@@ -29,7 +29,7 @@ class PickerTest {
         val intent = Intent("com.novalauncher.THEME").setClass(testApp, MainActivity::class.java)
         return ActivityScenario.launchActivityForResult<MainActivity>(intent).also {
             compose.waitForText("Pick an icon")
-            compose.waitForText("12,142 icons")
+            compose.waitForText("20,703 icons")
             compose.onNode(hasSetTextAction()).performTextInput("whatsapp")
             compose.waitForLabel("WhatsApp, icon")
         }
