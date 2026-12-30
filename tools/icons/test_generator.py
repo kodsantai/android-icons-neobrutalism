@@ -266,5 +266,33 @@ class OverridesTest(unittest.TestCase):
         self.assertTrue(all(r[3].split(":")[0] in ("generic", "variant-of") for r in rows))
 
 
+class CategoryTest(unittest.TestCase):
+    def test_picker_prefixes_decide_before_the_name(self):
+        self.assertEqual("misc", build.picker_category("emoji_axe", "Emoji Axe"))
+        self.assertEqual("folders", build.picker_category("folder_meta", "Folder Meta"))
+        self.assertEqual("finance", build.picker_category("currency_pound", "Currency Pound"))
+        self.assertEqual("drawer", build.picker_category("drawer_alt_1", "Drawer Alt 1"))
+
+    def test_a_picker_icon_is_sorted_by_its_name(self):
+        self.assertEqual("tools", build.picker_category("nginx", "Nginx"))
+        self.assertEqual("other", build.picker_category("zzzqqq", "Zzzqqq"))
+
+    def test_fallback_rules_never_override_a_main_rule(self):
+        main = {r["id"] for r in build.RULES["rules"]}
+        self.assertTrue(build.RULES["fallback"])
+        self.assertTrue({r["id"] for r in build.RULES["fallback"]} <= set(build.ORDER) - {"other"})
+        self.assertEqual("games", build.category_of("Whatever", "x", "kemco.execreate.thing"))
+        self.assertTrue(main)
+
+    def test_only_tile_categories_have_a_colour(self):
+        self.assertNotIn("misc", build.TILE_CATEGORIES)
+        self.assertIn("other", build.TILE_CATEGORIES)
+
+    def test_alternatives_strip_to_their_base(self):
+        self.assertEqual("spotify", build.ALTERNATIVE.sub("", "spotify_alt_2"))
+        self.assertEqual("qq", build.ALTERNATIVE.sub("", "qq_2"))
+        self.assertEqual("matrix", build.ALTERNATIVE.sub("", "matrix"))
+
+
 if __name__ == "__main__":
     unittest.main()

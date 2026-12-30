@@ -1,5 +1,5 @@
 {
- "_doc": "First matching rule wins, in array order. pkg = package prefix (match whole segments). kw = whole tokens of name + drawable + package segments (split on non-alphanumerics and camelCase, lowercased). sub = substring of the lowercased name, drawable or package. Votes are counted per component; ties go to the earlier category.",
+ "_doc": "First matching rule wins, in array order. pkg = package prefix (match whole segments). kw = whole tokens of name + drawable + package segments (split on non-alphanumerics and camelCase, lowercased). sub = substring of the lowercased name, drawable or package. Votes are counted per component; ties go to the earlier category. fallback = rules of the same shape that are only tried when no rule above matched. fallback = rules of the same shape that are only tried when no rule above matched.",
  "order": [
   "folders",
   "calendar",
@@ -1523,5 +1523,143 @@
   "lime": "travel",
   "relay_for_reddit": "social",
   "boost_for_reddit": "social"
- }
+ },
+ "fallback": [
+  {
+   "id": "games",
+   "pkg": [
+    "kemco",
+    "com.explusalpha",
+    "com.devolver",
+    "com.devolverdigital",
+    "com.scottgames",
+    "com.nianticlabs",
+    "com.outfit7",
+    "com.ketchapp",
+    "com.miniclip",
+    "com.creativemobile",
+    "com.ea",
+    "com.aniplex",
+    "jp.konami",
+    "com.konami",
+    "com.gamevil",
+    "com.gameloft",
+    "com.king",
+    "com.supercell",
+    "com.rovio",
+    "com.zeptolab",
+    "com.halfbrick",
+    "com.mojang",
+    "com.nexon",
+    "com.netmarble",
+    "yio.tro",
+    "air.com.RustyLake",
+    "air.com.darkdome"
+   ],
+   "kw": [
+    "emu",
+    "mame",
+    "gba",
+    "nes",
+    "snes",
+    "cheats",
+    "cheat"
+   ]
+  },
+  {
+   "id": "finance",
+   "kw": [
+    "krungsri",
+    "krungthai",
+    "kasikorn",
+    "ktb"
+   ]
+  },
+  {
+   "id": "tools",
+   "kw": [
+    "linux",
+    "debian",
+    "ubuntu",
+    "fedora",
+    "gentoo",
+    "centos",
+    "bsd",
+    "opensuse",
+    "nixos",
+    "docker",
+    "kubernetes",
+    "nginx",
+    "grafana",
+    "prometheus",
+    "redis",
+    "postgresql",
+    "mysql",
+    "sqlite",
+    "terraform",
+    "ansible",
+    "python",
+    "rust",
+    "golang",
+    "kotlin",
+    "javascript",
+    "typescript",
+    "nodejs",
+    "julia",
+    "haskell",
+    "lua",
+    "ruby",
+    "jenkins",
+    "gitea",
+    "gitlab",
+    "forgejo",
+    "traefik",
+    "caddy",
+    "portainer",
+    "openwrt",
+    "proxmox",
+    "truenas",
+    "unraid",
+    "wireguard",
+    "syncthing"
+   ]
+  },
+  {
+   "id": "health",
+   "kw": [
+    "covid",
+    "corona",
+    "covpass",
+    "coronalert",
+    "coronamelder",
+    "bkk",
+    "krankenkasse",
+    "patient",
+    "patienten"
+   ]
+  },
+  {
+   "id": "education",
+   "kw": [
+    "ncert",
+    "cbse",
+    "solutions",
+    "grammar"
+   ]
+  },
+  {
+   "id": "shopping",
+   "kw": [
+    "coop",
+    "bilka"
+   ]
+  },
+  {
+   "id": "travel",
+   "kw": [
+    "ferries",
+    "ferry"
+   ]
+  }
+ ]
 }
