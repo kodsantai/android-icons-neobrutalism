@@ -302,10 +302,26 @@ def bake(g):
     return replace(g, paths=paths, tx=0, ty=0, s=1)
 
 
+def merge_strokes(paths, limit=MAX_PATH):
+    """Neighbouring line-only paths with the same style as one path. Lines have no fill to interact, and all of them are the
+    same colour, so one path draws the same pixels. Filled paths stay apart: where shapes overlap their holes would change."""
+    out = []
+    for p in paths:
+        q = out[-1] if out else None
+        if (q and not p.fill and not q.fill and p.stroke and (q.stroke, q.width, q.cap, q.join) == (p.stroke, p.width, p.cap, p.join)
+                and len(compact(q.d + p.d)) <= limit):
+            out[-1] = replace(q, d=q.d + p.d)
+        else:
+            out.append(p)
+    return out
+
+
 def icon(svg, color, line=INK, width=UPSTREAM_WIDTH["lawnicons"]):
     g = outline(svg, width=width, line=line)
     g.paths = [q for p in g.paths for q in split_path(p)]
-    return [tile(color), bake(g)]
+    g = bake(g)
+    g.paths = merge_strokes(g.paths)
+    return [tile(color), g]
 
 
 def masks(colors):
