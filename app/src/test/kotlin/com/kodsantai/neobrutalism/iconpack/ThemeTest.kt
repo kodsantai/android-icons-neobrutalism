@@ -4,6 +4,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.font.FontWeight
 import com.kodsantai.neobrutalism.iconpack.ui.nb.NbDimens
+import com.kodsantai.neobrutalism.iconpack.ui.nb.surfaceShift
 import com.kodsantai.neobrutalism.iconpack.ui.theme.DarkColors
 import com.kodsantai.neobrutalism.iconpack.ui.theme.LightColors
 import com.kodsantai.neobrutalism.iconpack.ui.theme.NbType
@@ -55,6 +56,13 @@ class ThemeTest {
         assertEquals(Color(0xFFFFD23F), LightColors.primary)
         assertEquals(Color(0xFFFF6B6B), LightColors.accent)
         assertEquals(Color(0xFF88D498), LightColors.success)
+    }
+
+    @Test fun `a full press is flush with the shadow, lifted or not`() {
+        assertEquals(5f, surfaceShift(shadow = 5f, lift = 2f, lifted = true, depth = 1f))
+        assertEquals(-2f, surfaceShift(shadow = 5f, lift = 2f, lifted = true, depth = 0f))
+        assertEquals(3f, surfaceShift(shadow = 3f, lift = 2f, lifted = false, depth = 1f))
+        assertEquals(0f, surfaceShift(shadow = 3f, lift = 2f, lifted = false, depth = 0f))
     }
 
     @Test fun `shadows grow from sm to lg`() {

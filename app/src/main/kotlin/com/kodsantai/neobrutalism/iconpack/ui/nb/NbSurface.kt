@@ -86,7 +86,7 @@ fun NbSurface(
             .absolutePadding(right = shadow, bottom = shadow)
             .graphicsLayer {
                 // The shadow stays put, so a lift shows as a longer shadow.
-                val shift = shadow.toPx() * (depth?.value ?: 0f) - if (lifted) NbDimens.lift.toPx() else 0f
+                val shift = surfaceShift(shadow.toPx(), NbDimens.lift.toPx(), lifted, depth?.value ?: 0f)
                 translationX = shift
                 translationY = shift
             }
@@ -108,6 +108,15 @@ private fun Modifier.focusRing(color: Color) = drawBehind {
         size = Size(size.width + outside * 2, size.height + outside * 2),
         style = Stroke(NbDimens.focusRing.toPx()),
     )
+}
+
+/**
+ * How far the body moves down and right. At rest it is 0, or -[lift] when lifted. A full press ([depth] 1) always
+ * ends flush with the shadow, at [shadow].
+ */
+internal fun surfaceShift(shadow: Float, lift: Float, lifted: Boolean, depth: Float): Float {
+    val rest = if (lifted) -lift else 0f
+    return rest + (shadow - rest) * depth
 }
 
 /**
