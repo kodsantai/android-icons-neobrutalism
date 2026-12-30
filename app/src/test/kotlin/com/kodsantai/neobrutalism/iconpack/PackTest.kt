@@ -6,6 +6,7 @@ import android.graphics.BitmapFactory
 import android.graphics.Color
 import androidx.core.graphics.get
 import com.kodsantai.neobrutalism.iconpack.core.Component
+import com.kodsantai.neobrutalism.iconpack.core.IconSource
 import com.kodsantai.neobrutalism.iconpack.core.Launchers
 import java.io.InputStream
 import javax.xml.parsers.DocumentBuilderFactory
@@ -28,6 +29,11 @@ class PackTest {
     @Test fun `every catalog icon exists by name`() {
         assertTrue(catalog.icons.size >= 10_000)
         assertEquals(emptyList<String>(), catalog.icons.map { it.drawable }.filter { loader.resourceId(it) == 0 })
+    }
+
+    @Test fun `every catalog row has a known source`() {
+        assertEquals(emptyList<String>(), catalog.icons.filter { it.source == null }.map { it.drawable })
+        assertEquals(IconSource.entries.toSet(), catalog.icons.mapNotNull { it.source }.toSet())
     }
 
     @Test fun `icons draw something`() = runBlocking {

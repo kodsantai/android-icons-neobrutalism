@@ -1,5 +1,5 @@
-"""Draws the icons: a square colour tile, a hard shadow and one black outline drawing. Written as SVG or VectorDrawable."""
-import io, re
+"""Draws the icons: a square colour tile, a hard shadow and one line drawing, black or white. Written as SVG or VectorDrawable."""
+import io, re, statistics
 from dataclasses import dataclass, replace
 import cv2, numpy as np, resvg_py
 from PIL import Image
@@ -10,13 +10,17 @@ K = 2            # analysis scale
 N = 192 * K
 CENTER = 90      # centre of the tile face; the shadow takes the rest
 FACE = (15, 150) # tile position and size, measured on the middle of its outline
-LINE = 9         # outline of the tile
-SHADOW = 11.5
-GLYPH_MAX = 108  # longest glyph side on the tile
+LINE = 6         # outline of the tile
+SHADOW = 10
+GLYPH_MAX = 116  # longest glyph side on the tile
 SCALE_MAX = .8
-STROKE = 9.5     # line weight of the drawing
-STROKE_BUSY = 7.5
+STROKE = 3.2     # final line weight of the drawing in 192 space, 2.4 px at 48dp on an xxhdpi screen
+STROKE_BUSY = 2.4
 STROKE_GROW = 1.2 # thicker lines would close small rings
+MAX_PATH = 8000  # longer path data is split into several paths
+LARGE_FILL = .3  # a glyph with more of its box filled than this is flagged for review
+# Line width of each source in 192 space, before scaling: Arcticons draws 1 in a 48 box, Lawnicons 12 in 192.
+UPSTREAM_WIDTH = dict(lawnicons=12, arcticons=4, original=12)
 
 
 @dataclass
@@ -25,6 +29,7 @@ class Group:
     tx: float = 0
     ty: float = 0
     s: float = 1
+    fill_ratio: float = 0     # share of the glyph's box that is solid, see LARGE_FILL
 
 
 # ---------- output formats
@@ -102,38 +107,85 @@ def _weight(ink):
     return float(np.interp(score, (5, 8), (STROKE, STROKE_BUSY)))
 
 
-def outline(svg, size=GLYPH_MAX):
-    """The drawing in thick black lines, all of the same weight. Solid details stay clear of them."""
-    glyph = [replace(p, fill=INK if p.fill else None, stroke=INK if p.stroke else None) for p in parse(svg)]
+def _upstream_width(glyph, nominal):
+    """The line width the glyph really has, which differs from [nominal] when its viewBox isn't the usual size."""
+    widths = [p.width for p in glyph if p.stroke and not p.fill and p.width > 0]
+    return statistics.median(widths) if widths else nominal
+
+
+def _fill_ratio(glyph, x0, x1, y0, y1):
+    solid = _ink([replace(p, stroke=None) for p in glyph if p.fill])
+    return float(solid.sum()) / K / K / max(1, (x1 - x0) * (y1 - y0))
+
+
+def outline(svg, size=GLYPH_MAX, width=UPSTREAM_WIDTH["lawnicons"], line=INK):
+    """The drawing in thin lines of one [line] colour, all of the same final weight. Solid details stay clear of them.
+
+    [width] is the line width of the source in 192 space. Whatever the glyph's fit scale, the lines end up STROKE
+    wide (STROKE_BUSY for drawings with a lot of line packed together)."""
+    glyph = [replace(p, fill=line if p.fill else None, stroke=line if p.stroke else None) for p in parse(svg)]
     ink = _ink(glyph)
     if not ink.any():
         raise ValueError("glyph renders empty")
     x0, x1, y0, y1 = _box(ink)
+    weight, width = _weight(ink), _upstream_width(glyph, width)
+    ratio = _fill_ratio(glyph, x0, x1, y0, y1)
     s = min(size / max(x1 - x0, y1 - y0), SCALE_MAX)
-    k = min(_weight(ink) / 12 / s, STROKE_GROW)     # upstream lines are 12 wide
-    glyph = [replace(p, width=p.width * k) if p.stroke else p for p in glyph]
-    x0, x1, y0, y1 = _box(_ink(glyph))
-    s = round(min(size / max(x1 - x0, y1 - y0), SCALE_MAX), 3)
-    return Group(glyph, CENTER - s * (x0 + x1) / 2, CENTER - s * (y0 + y1) / 2, s)
+    for _ in range(3):      # the box grows with the lines, which changes the scale, which changes the lines
+        k = min(weight / width / s, STROKE_GROW)
+        thin = [replace(p, width=p.width * k) if p.stroke else p for p in glyph]
+        x0, x1, y0, y1 = _box(_ink(thin))
+        s2 = min(size / max(x1 - x0, y1 - y0), SCALE_MAX)
+        if abs(s2 - s) < .002:
+            break
+        s = s2
+    s = round(s2, 3)
+    return Group(thin, CENTER - s * (x0 + x1) / 2, CENTER - s * (y0 + y1) / 2, s, ratio)
 
 
-def icon(svg, color):
-    return [tile(color), outline(svg)]
+def split_path(p, limit=MAX_PATH):
+    """Path data over [limit] characters, as several paths. Lines have round ends, so a cut in a stroke can't be seen."""
+    if len(p.d) <= limit:
+        return [p]
+    pieces, cur = [], ""
+    for sub in re.findall(r"M[^M]*", p.d):
+        if len(sub) > limit:
+            if p.fill:
+                raise ValueError(f"filled subpath of {len(sub)} characters can't be split")
+            pieces += [cur] if cur else []
+            cur = ""
+            pieces += _cut(sub, limit)
+        elif len(cur) + len(sub) > limit:
+            pieces.append(cur)
+            cur = sub
+        else:
+            cur += sub
+    pieces += [cur] if cur else []
+    return [replace(p, d=d) for d in pieces]
 
 
-PAGE_OUTLINE = re.compile(r'<path[^>]*d="M22 41c[^"]*"[^>]*/>')
+def _cut(sub, limit):
+    """One long subpath, cut between commands. Each part starts where the last one stopped."""
+    out, cur, at, start = [], "", None, None
+    for cmd in re.findall(r"[MLAQCZ][^MLAQCZ]*", sub):
+        nums = re.findall(r"-?\d+(?:\.\d+)?", cmd)
+        if cmd[0] != "M" and len(cur) + len(cmd) > limit:
+            out.append(cur)
+            cur = f"M{at[0]},{at[1]}"
+        cur += cmd
+        if cmd[0] == "M":
+            at = start = (nums[0], nums[1])
+        elif cmd[0] == "Z":
+            at = start
+        else:
+            at = (nums[-2], nums[-1])
+    return out + [cur]
 
 
-def calendar(svg, color="yellow"):
-    """Calendar page. Only the numerals come from the upstream glyph."""
-    svg, n = PAGE_OUTLINE.subn("", svg)
-    if n != 1:
-        raise ValueError("calendar glyph: page outline not found")
-    digits = outline(svg, 44)
-    digits.ty += 13
-    line = dict(stroke=INK, width=8.5, cap="round", join="round")
-    page = Group([P("M50,48H130A8,8 0 0 1 138,56V130A8,8 0 0 1 130,138H50A8,8 0 0 1 42,130V56A8,8 0 0 1 50,48Z", **line), P("M42,72H138M66,36V56M114,36V56", **line)])
-    return [tile(color), page, digits]
+def icon(svg, color, line=INK, width=UPSTREAM_WIDTH["lawnicons"]):
+    g = outline(svg, width=width, line=line)
+    g.paths = [q for p in g.paths for q in split_path(p)]
+    return [tile(color), g]
 
 
 def masks(colors):

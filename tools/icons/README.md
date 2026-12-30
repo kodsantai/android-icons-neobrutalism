@@ -2,13 +2,29 @@
 
 ```bash
 pip install -r tools/icons/requirements.txt
-python3 tools/icons/build.py              # everything, 1 to 2 minutes
+python3 tools/icons/build.py              # everything, about 1 minute on 10 cores
 python3 tools/icons/build.py --only-data  # names, categories and launcher files only
 python3 tools/icons/check.py
 python3 -m unittest discover tools/icons
 ```
 
-Output goes to `app/src/icons`. Never edit it by hand. Change these files in `data/` instead:
+Output goes to `app/src/icons`. Never edit it by hand. Nothing is fetched while building: the sources are vendored in
+`data/arcticons/` and `data/lawnicons/`, each with the commit it was taken from. `update_upstream.py <sha>` refreshes the
+Arcticons copy.
+
+## Where icons come from
+
+1. **Arcticons**: every glyph in `data/arcticons/glyphs.zip` is in the pack, under its own name. Those no component points to
+   are offered in the picker under "More apps". The nine calendar prefixes (31 pages each) are the calendar icons.
+2. **Lawnicons**: icons for components Arcticons doesn't map. A Lawnicons icon with the same name as an Arcticons one is
+   dropped, and its components use the Arcticons icon.
+3. **Originals** (`original.py`): folders, app drawers and miscellaneous icons.
+
+For each component (package and full class name) the first source that maps it wins. `catalog.tsv` has a sixth column,
+`source`, and `meta.tsv` says `schema 2`. `migrate_names.py` points the data files below at the surviving names, and can
+be run again after changing the sources.
+
+Change these files in `data/` instead:
 
 | File | Purpose |
 |---|---|
@@ -19,11 +35,14 @@ Output goes to `app/src/icons`. Never edit it by hand. Change these files in `da
 | `name_overrides.tsv` | `drawable`, `display name` |
 | `featured.txt` | well-known icons, shown first in their category |
 | `exclude.txt` | icons to drop, for example after a trademark request |
+| `dark_tiles.txt` | apps that get a dark tile with white lines although their brand colour is not black |
 | `versions.tsv` | first version of each icon, generated, append-only |
 
-Style rules, enforced by `check.py`: a square tile in one flat colour, a hard black shadow, and one thick black line
-drawing with round corners. The main detail of a logo is solid black. The tile has the colour of the brand, lightened when
-black would be hard to see on it, or white for black and white brands. Apps with an unknown brand get a colour that fits
-their name or category. Nothing else is coloured.
+Style rules, enforced by `check.py`: a square tile in one flat colour, a hard black shadow, and one thin line drawing with
+round corners, 3.2 wide in the 192 space whatever the source. The main detail of a logo is solid. The tile has the colour
+of the brand, lightened when black lines would be hard to see on it, or white for white and grey brands. Black and
+near-black brands get a dark tile (#1C1C1C) and white lines. Apps with an unknown brand get a colour that fits their name or
+category. The tile outline and shadow are always black, and nothing else is coloured. A glyph with more than 30% of its
+box filled is listed in `app/src/icons/large_fills.tsv` for review.
 
 Launchers save drawable names, so never rename an icon after it has been released.

@@ -1,10 +1,10 @@
 """Each broken pack must be reported. Run: python3 -m unittest discover tools/icons"""
 import shutil, tempfile, unittest
 from pathlib import Path
-import check, render
+import build, check, render, style
 from build import OUT
 from glyph import parse
-from style import MIN_CONTRAST, PALETTE, contrast, readable, tile_for
+from style import DARK, INK, MIN_CONTRAST, PALETTE, WHITE, contrast, contrast_white, look, tile_for
 
 
 class CheckTest(unittest.TestCase):
@@ -66,10 +66,50 @@ class CheckTest(unittest.TestCase):
         self.assertEqual(check.check(self.base, previous=["gone_icon"], excluded=["gone_icon"]), [])
 
     def test_second_colour(self):
-        self.broken("res/drawable/whatsapp.xml", lambda s: s.replace("</vector>", '<path android:pathData="M0,0H9V9Z" android:fillColor="#FF5A52"/></vector>'), "one tile colour")
+        self.broken("res/drawable/whatsapp.xml", lambda s: s.replace("</vector>", '<path android:pathData="M0,0H9V9Z" android:fillColor="#FF5A52"/></vector>'), "only black, white and the tile colour")
 
     def test_dark_tile(self):
         self.broken("res/drawable/whatsapp.xml", lambda s: s.replace("#25D366", "#075E54"), "hard to see")
+
+    def test_white_lines_on_a_light_tile(self):
+        def edit(s):
+            head, tail = s.split("<group", 1)
+            return head + "<group" + tail.replace("#111111", "#FFFFFF")
+        self.broken("res/drawable/whatsapp.xml", edit, "white lines are hard to see")
+
+    def test_white_lines_on_a_dark_tile_are_fine(self):
+        text = (self.base / "res/drawable/whatsapp.xml").read_text("utf8")
+        head, tail = text.split("<group", 1)
+        dark = (head.replace("#25D366", DARK) + "<group" + tail.replace("#111111", "#FFFFFF"))
+        f = self.base / "res/drawable/whatsapp.xml"
+        try:
+            f.write_text(dark, "utf8")
+            self.assertEqual(check.check(self.base), [])
+        finally:
+            f.write_text(text, "utf8")
+
+    def test_mixed_line_colours(self):
+        self.broken("res/drawable/whatsapp.xml", lambda s: s.replace("</vector>", '<path android:pathData="M0,0H9V9Z" android:fillColor="#FFFFFF"/></vector>'), "all black or all white")
+
+    def test_tile_outline_must_be_black(self):
+        self.broken("res/drawable/whatsapp.xml", lambda s: s.replace('android:strokeColor="#111111"', 'android:strokeColor="#FFFFFF"', 1), "outline and shadow")
+
+    def test_unknown_source(self):
+        self.broken("assets/catalog.tsv", lambda s: s.replace("\tarcticons\n", "\tpaintbrush\n", 1), "unknown source")
+
+    def test_five_column_rows(self):
+        self.broken("assets/catalog.tsv", lambda s: s.replace("\tarcticons\n", "\n", 1), "wrong column count")
+
+    def test_source_column_needs_schema_2(self):
+        self.broken("assets/meta.tsv", lambda s: s.replace("schema\t2", "schema\t1"), "needs schema 2")
+
+    def test_calendar_prefix_needs_all_days(self):
+        self.broken("res/drawable/calendar_kash_9.xml", lambda s: None, "calendar days incomplete")
+
+    def test_every_source_is_used(self):
+        rows = [l.split("\t") for l in (OUT / "assets/catalog.tsv").read_text("utf8").splitlines()]
+        self.assertEqual({"arcticons", "lawnicons", "original"}, {r[5] for r in rows})
+        self.assertEqual("2", dict(l.split("\t") for l in (OUT / "assets/meta.tsv").read_text("utf8").splitlines())["schema"])
 
     def test_pointed_line(self):
         self.broken("res/drawable/whatsapp.xml", lambda s: s.replace('android:strokeLineJoin="round"', "", 1), "round corners")
@@ -97,20 +137,47 @@ class DrawTest(unittest.TestCase):
 
 class ColourTest(unittest.TestCase):
     def test_known_brands_use_their_own_colour(self):
-        self.assertEqual(tile_for("whatsapp", ["WhatsApp"]), "#25D366")
-        self.assertEqual(tile_for("facebook", ["Facebook"]), "#0866FF")
+        self.assertEqual(tile_for("whatsapp", ["WhatsApp"]), ("#25D366", INK))
+        self.assertEqual(tile_for("facebook", ["Facebook"]), ("#0866FF", INK))
 
     def test_sister_apps_share_the_brand_colour(self):
         self.assertEqual(tile_for("shopee_seller_hub", ["Shopee Seller Hub"]), tile_for("shopee", ["Shopee"]))
         self.assertEqual(tile_for("abc", ["Abc"], ["com.shopee.abc"]), tile_for("shopee", ["Shopee"]))
 
     def test_dark_brands_are_lightened_and_black_ones_are_white(self):
-        self.assertGreaterEqual(contrast(readable("003087")), MIN_CONTRAST)
-        self.assertEqual(readable("000000"), "#FFFFFF")
+        self.assertGreaterEqual(contrast(look("003087")[0]), MIN_CONTRAST)
+        self.assertEqual(look("003087")[1], INK)
+        self.assertEqual(look("000000"), (DARK, WHITE))
+        self.assertEqual(look("#1A1A1A"), (DARK, WHITE))
+
+    def test_light_tiles_get_ink_lines(self):
+        for h in ("FFD23F", "25D366", "0866FF"):
+            tile, line = look(h)
+            self.assertEqual(INK, line)
+            self.assertGreaterEqual(contrast(tile), MIN_CONTRAST)
+        self.assertEqual(look("FFFFFF"), (WHITE, INK))      # white brands
+        self.assertEqual(look("8A8A8A"), (WHITE, INK))      # grey brands
+
+    def test_white_lines_only_on_tiles_that_carry_them(self):
+        self.assertGreaterEqual(contrast_white(DARK), style.MIN_CONTRAST_WHITE)
+        self.assertLess(contrast_white(PALETTE["yellow"]), style.MIN_CONTRAST_WHITE)
+
+    def test_dark_tile_list_overrides_the_brand_colour(self):
+        old = style.DARK_TILES
+        style.DARK_TILES = {style.norm("whatsapp")}
+        try:
+            self.assertEqual(tile_for("whatsapp", ["WhatsApp"]), (DARK, WHITE))
+        finally:
+            style.DARK_TILES = old
+
+    def test_palette_matches_the_app(self):
+        self.assertEqual(PALETTE["yellow"], "#FFD23F")
+        self.assertEqual(PALETTE["pink"], "#FF6B6B")
+        self.assertEqual(PALETTE["green"], "#88D498")
 
     def test_unknown_brand_follows_its_name_then_its_category(self):
-        self.assertEqual(tile_for("qqq", ["Qqq Plant Care"], [], "tools"), PALETTE["green"])
-        self.assertIn(tile_for("qqq", ["Qqq"], [], "weather"), [PALETTE[c] for c in ("cyan", "blue", "yellow")])
+        self.assertEqual(tile_for("qqq", ["Qqq Plant Care"], [], "tools"), (PALETTE["green"], INK))
+        self.assertIn(tile_for("qqq", ["Qqq"], [], "weather")[0], [PALETTE[c] for c in ("cyan", "blue", "yellow")])
 
 
 if __name__ == "__main__":

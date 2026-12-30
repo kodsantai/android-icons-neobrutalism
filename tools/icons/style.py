@@ -1,14 +1,17 @@
-"""Tile colours."""
+"""Tile colours, and the colour of the line drawing on them."""
 import hashlib, json, math, re, unicodedata
 from pathlib import Path
 
 DATA = Path(__file__).parent / "data"
 INK = "#111111"
-WHITE = "#FFFFFF"        # for black and white brands
+WHITE = "#FFFFFF"        # white and grey brands get this tile, black brands get white lines
+DARK = "#1C1C1C"         # the tile of black and near-black brands, drawn with white lines
 MIN_CONTRAST = 3.9       # of the black drawing on the tile
+MIN_CONTRAST_WHITE = 4.5 # of white lines on the tile
+# yellow, pink and green are the app's primary, accent and success colours (ui/theme/Theme.kt)
 PALETTE = dict(
-    yellow="#FFD02F", orange="#FF8B3D", red="#FF5A52", pink="#FF7BC0", magenta="#E85BEA", violet="#A97BFF",
-    indigo="#7C8CFF", blue="#3FA2FF", cyan="#4FDDF0", teal="#1FD6A6", green="#54D65B", lime="#B8F02E")
+    yellow="#FFD23F", orange="#FF8B3D", red="#FF5A52", pink="#FF6B6B", magenta="#E85BEA", violet="#A97BFF",
+    indigo="#7C8CFF", blue="#3FA2FF", cyan="#4FDDF0", teal="#1FD6A6", green="#88D498", lime="#B8F02E")
 # used when the colour of a brand is not known
 _CATEGORY = dict(
     system="blue teal orange", google="blue green yellow red", samsung="blue indigo", social="pink blue violet", messaging="green blue teal",
@@ -63,6 +66,11 @@ def contrast(h):
     return (_luminance(h) + .05) / (_luminance(INK) + .05)
 
 
+def contrast_white(h):
+    """Contrast between a tile colour and white lines."""
+    return (_luminance(WHITE) + .05) / (_luminance(h) + .05)
+
+
 def _from_oklch(l, c, h):
     a, b = c * math.cos(math.radians(h)), c * math.sin(math.radians(h))
     x, y, z = ((l + .3963377774 * a + .2158037573 * b) ** 3, (l - .1055613458 * a - .0638541728 * b) ** 3, (l - .0894841775 * a - 1.291485548 * b) ** 3)
@@ -73,12 +81,14 @@ def _from_oklch(l, c, h):
     return "#" + "".join(f"{round(255 * (12.92 * v if v <= .0031308 else 1.055 * v ** (1 / 2.4) - .055)):02X}" for v in (min(1, max(0, v)) for v in rgb))
 
 
-def readable(h):
-    """The brand colour itself, or a lighter tone of it when the black drawing would be hard to see. White for black, grey and white."""
+def look(h):
+    """(tile, line) for a brand colour. The brand colour itself with black lines, or a lighter tone of it when the lines
+    would be hard to see. White and grey brands get a white tile. Black and near-black brands get a dark tile with white
+    lines, because black lines would disappear on it."""
     h = "#" + h.lstrip("#").upper()
     l, c, hue = _oklch(h)
     if c < .045:
-        return h if .6 < l else WHITE
+        return (DARK, WHITE) if l < .35 else (WHITE, INK)
     c = max(c, .1) if contrast(h) < MIN_CONTRAST else c
     while contrast(h) < MIN_CONTRAST:
         l += .01
@@ -86,7 +96,11 @@ def readable(h):
         while not (new := _from_oklch(l, k, hue)):
             k -= .005
         h = new
-    return h
+    return h, INK
+
+
+def readable(h):
+    return look(h)[0]
 
 
 def _load():
@@ -106,6 +120,16 @@ def _load():
 
 
 BRANDS = _load()
+
+
+def _load_dark():
+    """Names of apps that get a dark tile and white lines although their brand colour is not black."""
+    f = DATA / "dark_tiles.txt"
+    lines = f.read_text("utf8").splitlines() if f.exists() else []
+    return {norm(x.strip()) for x in lines if x.strip() and not x.startswith("#")}
+
+
+DARK_TILES = _load_dark()
 # first words and package parts that are ordinary words as well as brands
 _COMMON = set("""android apple simple smart super mobile games game music photo video camera clock notes world daily first google samsung
 microsoft open free online home your live play social media radio news weather health fitness calendar signal line element target shell
@@ -119,18 +143,21 @@ github gitlab codeberg sourceforge flutter react kotlin unity expo ionic xiaomi 
 
 
 def tile_for(drawable, names, packages=(), category="other"):
+    """(tile colour, line colour) of an icon."""
     keys = [norm(drawable)] + [norm(n) for n in names]
+    if DARK_TILES & set(keys):
+        return DARK, WHITE
     for k in keys:
         if k in BRANDS:
-            return readable(BRANDS[k])
+            return look(BRANDS[k])
     parts = [p for x in packages for p in x.lower().split(".")[1:2]]        # com.<vendor>.app
     firsts = [w for n in names for w in (" ".join(n.split()[:2]), n.split()[0])]
     for k in [norm(x) for x in firsts + parts]:
         if len(k) > 3 and k in BRANDS and k not in _COMMON:
-            return readable(BRANDS[k])
+            return look(BRANDS[k])
     pick = lambda options: options[int(hashlib.sha1(drawable.encode()).hexdigest(), 16) % len(options)]
     for n in [drawable.replace("_", " "), *names]:
         for w in re.findall(r"[^\W\d_]+", re.sub(r"(?<=[a-z])(?=[A-Z])", " ", n).lower()):
             if w in _WORDS:
-                return PALETTE[_WORDS[w]]
-    return PALETTE[pick(_CATEGORY[category].split())]
+                return PALETTE[_WORDS[w]], INK
+    return PALETTE[pick(_CATEGORY[category].split())], INK

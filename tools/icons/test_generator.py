@@ -1,0 +1,155 @@
+"""Reading Arcticons, merging it with Lawnicons, and drawing it. Run: python3 -m unittest discover tools/icons"""
+import io, re, unittest
+import build, render
+from glyph import parse
+from style import INK, WHITE
+
+ARC = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="%s"><defs><style>.c{fill:none;stroke:#000;stroke-linecap:round;stroke-linejoin:round;}</style></defs>%s</svg>'
+
+
+class GlyphTest(unittest.TestCase):
+    def test_css_class_stroke_1_becomes_4(self):
+        (p,) = parse(ARC % ("0 0 48 48", '<path class="c" d="M8,8H40V40H8Z"/>'))
+        self.assertEqual(4, round(p.width, 3))
+        self.assertEqual("round", p.cap)
+        self.assertEqual("#000000", p.stroke)
+        self.assertIsNone(p.fill)
+
+    def test_transform_is_applied(self):
+        (p,) = parse(ARC % ("0 0 48 48", '<g transform="translate(10 0)"><path class="c" d="M0,8H5"/></g>'))
+        self.assertTrue(p.d.startswith("M40,32L60,32"), p.d)
+
+    def test_other_view_boxes_are_scaled_into_192(self):
+        (p,) = parse(ARC % ("0 0 43 43", '<path class="c" d="M0,0H43"/>'))
+        self.assertTrue(p.d.endswith("L192,0"), p.d)
+        self.assertAlmostEqual(192 / 43, p.width, 2)
+
+    def test_a_glyph_without_a_view_box_uses_its_size(self):
+        svg = '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48"><path d="M0,0H48" stroke="#000" fill="none"/></svg>'
+        (p,) = parse(svg)
+        self.assertTrue(p.d.endswith("L192,0"), p.d)
+        self.assertEqual(4, round(p.width, 3))
+
+    def test_lawnicons_glyphs_keep_their_width(self):
+        (p,) = parse('<svg width="192" height="192" viewBox="0 0 192 192"><path d="M0,0H9" stroke="#000" stroke-width="12" fill="none"/></svg>')
+        self.assertEqual(12, p.width)
+
+    def test_units_in_stroke_width_and_dashes(self):
+        svg = ARC % ("0 0 48 48", '<path class="c" stroke-width="1.6px" stroke-dasharray="4px 2px" d="M2,2H40"/>')
+        self.assertTrue(parse(svg))
+
+
+class DrawTest(unittest.TestCase):
+    def final_width(self, svg, width):
+        g = render.outline(svg, width=width)
+        return max(p.width for p in g.paths if p.stroke) * g.s
+
+    def test_final_line_weight_is_the_same_for_every_source_and_size(self):
+        small = ARC % ("0 0 48 48", '<path class="c" d="M18,18H30V30H18Z"/>')
+        big = ARC % ("0 0 48 48", '<path class="c" d="M4,4H44V44H4Z"/>')
+        lawn = '<svg width="192" height="192" viewBox="0 0 192 192"><rect x="20" y="20" width="150" height="150" rx="12" fill="none" stroke="#000" stroke-width="12"/></svg>'
+        widths = [self.final_width(small, 4), self.final_width(big, 4), self.final_width(lawn, 12)]
+        for w in widths:
+            self.assertAlmostEqual(render.STROKE, w, delta=.12)
+
+    def test_constants(self):
+        self.assertEqual((3.2, 2.4, 116, 6, 10), (render.STROKE, render.STROKE_BUSY, render.GLYPH_MAX, render.LINE, render.SHADOW))
+        self.assertEqual({"lawnicons": 12, "arcticons": 4}, {k: render.UPSTREAM_WIDTH[k] for k in ("lawnicons", "arcticons")})
+
+    def test_lines_take_the_line_colour(self):
+        svg = ARC % ("0 0 48 48", '<path class="c" d="M8,8H40V40H8Z"/>')
+        white = render.icon(svg, "#1C1C1C", WHITE, 4)[1]
+        self.assertEqual({WHITE}, {p.stroke for p in white.paths})
+        self.assertEqual({INK}, {p.stroke for p in render.icon(svg, "yellow", INK, 4)[1].paths})
+
+    def test_a_large_fill_is_flagged(self):
+        solid = ARC % ("0 0 48 48", '<path d="M6,6H42V42H6Z" fill="#000"/>')
+        lines = ARC % ("0 0 48 48", '<path class="c" d="M6,6H42V42H6Z"/>')
+        self.assertGreater(render.outline(solid, width=4).fill_ratio, render.LARGE_FILL)
+        self.assertLess(render.outline(lines, width=4).fill_ratio, render.LARGE_FILL)
+
+    def test_a_long_path_is_split(self):
+        subs = "".join(f"M{i},0L{i},9L{i + 1},9Z" for i in range(1500))
+        p = render.P(subs, None, INK, 3, "round", "round")
+        parts = render.split_path(p)
+        self.assertGreater(len(parts), 1)
+        self.assertTrue(all(len(q.d) <= render.MAX_PATH for q in parts))
+        self.assertEqual(subs, "".join(q.d for q in parts))
+
+    def test_one_long_stroke_is_cut_between_commands(self):
+        d = "M0,0" + "".join(f"L{i % 90},{i // 90}" for i in range(2500))
+        parts = render.split_path(render.P(d, None, INK, 3, "round", "round"))
+        self.assertGreater(len(parts), 1)
+        self.assertTrue(all(len(q.d) <= render.MAX_PATH and q.d.startswith("M") for q in parts))
+        points = lambda s: re.findall(r"L(\d+,\d+)", s)
+        self.assertEqual(points(d), [x for q in parts for x in points(q.d)])
+        for a, b in zip(parts, parts[1:]):             # each part starts where the last one stopped
+            self.assertEqual(points(a.d)[-1], b.d[1:].split("L")[0])
+
+    def test_a_short_path_is_left_alone(self):
+        p = render.P("M0,0L9,9", None, INK, 3)
+        self.assertEqual([p], render.split_path(p))
+
+    def test_a_filled_subpath_that_is_too_long_fails_loudly(self):
+        d = "M0,0" + "L1,1" * 3000 + "Z"
+        with self.assertRaises(ValueError):
+            render.split_path(render.P(d, INK))
+
+
+class MergeTest(unittest.TestCase):
+    def item(self, package, cls, drawable, name=""):
+        return f'<item component="ComponentInfo{{{package}/{cls}}}" drawable="{drawable}" name="{name}"/>'
+
+    def parse(self, *lines):
+        return build.parse_appfilter("<resources>" + "".join(lines) + "</resources>", log=io.StringIO())
+
+    def test_the_name_comes_from_the_comment_when_there_is_no_attribute(self):
+        items, _ = self.parse("<!-- Signal -->", '<item component="ComponentInfo{org.signal/org.signal.Main}" drawable="signal"/>')
+        self.assertEqual([("org.signal", "org.signal.Main", "signal", "Signal")], items)
+
+    def test_short_class_names_are_expanded_and_the_full_one_wins(self):
+        items, _ = self.parse(self.item("a.b", ".Main", "short"), self.item("a.b", "a.b.Main", "full"))
+        self.assertEqual([("a.b", "a.b.Main", "full", "")], items)
+
+    def test_malformed_and_repeated_components_are_skipped(self):
+        items, cals = self.parse(
+            self.item("a.b", "a.b.Main", "one"), self.item("a.b", "a.b.Main", "two"),
+            self.item("nodots", "x.Main", "bad"), '<item component="ComponentInfo{{a.b/a.b.X}" drawable="bad"/>',
+            '<calendar component="ComponentInfo{c.d/c.d.Cal}" prefix="calendar_"/>')
+        self.assertEqual(["one"], [i[2] for i in items])
+        self.assertEqual([("c.d", "c.d.Cal", "calendar_")], cals)
+
+    def test_arcticons_wins_and_lawnicons_fills_the_rest(self):
+        arc = [("a.b", "a.b.Main", "arc_icon", "A")]
+        law = [("a.b", "a.b.Main", "law_icon", "A"), ("c.d", "c.d.Main", "law_only", "C")]
+        final = build.merge(arc, law, {"arc_icon": ""}, {"law_icon": "", "law_only": ""})
+        self.assertEqual(("arc_icon", "arcticons", "A"), final[("a.b", "a.b.Main")])
+        self.assertEqual(("law_only", "lawnicons", "C"), final[("c.d", "c.d.Main")])
+
+    def test_a_lawnicons_icon_with_an_arcticons_name_uses_the_arcticons_icon(self):
+        arc = [("a.b", "a.b.Main", "shared", "A")]
+        law = [("c.d", "c.d.Main", "shared", "C")]
+        final = build.merge(arc, law, {"shared": ""}, {"shared": ""})
+        self.assertEqual(("shared", "arcticons", "C"), final[("c.d", "c.d.Main")])
+
+    def test_excluded_icons_and_lawnicons_calendar_pages_are_left_out(self):
+        law = [("a.b", "a.b.Main", "gone", ""), ("c.d", "c.d.Main", "themed_icon_calendar_3", "")]
+        self.assertEqual({}, build.merge([], law, {}, {"gone": "", "themed_icon_calendar_3": ""}, {"gone"}))
+
+    def test_one_drawable_per_component(self):
+        arc = [("a.b", "a.b.Main", "x", "")]
+        law = [("a.b", "a.b.Main", "y", "")]
+        self.assertEqual(1, len(build.merge(arc, law, {"x": ""}, {"y": ""})))
+
+    def test_calendar_prefixes_need_all_31_days(self):
+        svg = {f"calendar_{d}": "" for d in range(1, 32)} | {f"half_{d}": "" for d in range(1, 10)}
+        cals = [("a", "b", "calendar_"), ("a", "c", "half_"), ("a", "d", "calendar_")]
+        self.assertEqual(["calendar_"], build.calendar_prefixes(cals, svg))
+
+    def test_calendar_labels(self):
+        self.assertEqual("Kash", build.calendar_label("calendar_kash_"))
+        self.assertEqual("Notion", build.calendar_label("notion_calendar_"))
+
+
+if __name__ == "__main__":
+    unittest.main()
