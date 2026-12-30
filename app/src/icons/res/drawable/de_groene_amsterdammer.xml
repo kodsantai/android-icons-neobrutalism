@@ -1,20 +1,5 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="48dp" android:height="48dp" android:viewportWidth="192" android:viewportHeight="192">
-<path android:pathData="M22,22H178V178H22Z" android:fillColor="#111111"/>
-<path android:pathData="M15,15H165V165H15Z" android:fillColor="#FF5A52" android:strokeColor="#111111" android:strokeWidth="6"/>
-<group android:translateX="16.27" android:translateY="16.27" android:scaleX="0.768" android:scaleY="0.768">
-<path android:pathData="M130.7,96L130.7,66.8L140.2,66.8C145.6,66.8 150,71.2 150,76.6C150,82 145.6,86.4 140.2,86.4L130.7,86.4" android:strokeColor="#111111" android:strokeWidth="3.1" android:strokeLineCap="round" android:strokeLineJoin="round"/>
-<path android:pathData="M140.2,86.4L149.8,96" android:strokeColor="#111111" android:strokeWidth="3.1" android:strokeLineCap="round" android:strokeLineJoin="round"/>
-<path android:pathData="M69.5,81.4L79,81.4" android:strokeColor="#111111" android:strokeWidth="3.1" android:strokeLineCap="round" android:strokeLineJoin="round"/>
-<path android:pathData="M84.1,96L69.5,96L69.5,66.8L84.1,66.8" android:strokeColor="#111111" android:strokeWidth="3.1" android:strokeLineCap="round" android:strokeLineJoin="round"/>
-<path android:pathData="M42,96L42,66.8L48.6,66.8C55.6,66.8 61.3,72.6 61.3,79.6L61.3,83.2C61.3,90.3 55.6,96 48.6,96L42,96Z" android:strokeColor="#111111" android:strokeWidth="3.1" android:strokeLineCap="round" android:strokeLineJoin="round"/>
-<path android:pathData="M123,76.5C123,71.2 118.7,66.8 113.4,66.8L113.4,66.8C108,66.8 103.7,71.2 103.7,76.5L103.7,86.3C103.7,91.7 108,96 113.4,96L113.4,96C118.7,96 123,91.7 123,86.3L113.4,86.3" android:strokeColor="#111111" android:strokeWidth="3.1" android:strokeLineCap="round" android:strokeLineJoin="round"/>
-<path android:pathData="M69.5,142.8L69.5,113.7L84.1,142.8L98.7,113.7L98.7,142.8" android:strokeColor="#111111" android:strokeWidth="3.1" android:strokeLineCap="round" android:strokeLineJoin="round"/>
-<path android:pathData="M130.7,113.7L150,113.7" android:strokeColor="#111111" android:strokeWidth="3.1" android:strokeLineCap="round" android:strokeLineJoin="round"/>
-<path android:pathData="M140.3,142.8L140.3,113.7" android:strokeColor="#111111" android:strokeWidth="3.1" android:strokeLineCap="round" android:strokeLineJoin="round"/>
-<path android:pathData="M106,139.6C107.8,142 110.1,142.8 113.2,142.8L117.5,142.8C121.5,142.8 124.8,139.6 124.8,135.6L124.8,135.5C124.8,131.5 121.5,128.3 117.5,128.3L112.7,128.3C108.7,128.3 105.5,125 105.5,121L105.5,121C105.5,116.9 108.7,113.7 112.8,113.7L117.1,113.7C120.2,113.7 122.4,114.5 124.2,116.9" android:strokeColor="#111111" android:strokeWidth="3.1" android:strokeLineCap="round" android:strokeLineJoin="round"/>
-<path android:pathData="M58.1,133.2L45.2,133.2" android:strokeColor="#111111" android:strokeWidth="3.1" android:strokeLineCap="round" android:strokeLineJoin="round"/>
-<path android:pathData="M42,142.8L51.7,113.7L61.3,142.8" android:strokeColor="#111111" android:strokeWidth="3.1" android:strokeLineCap="round" android:strokeLineJoin="round"/>
-<path android:pathData="M42,49.2L150,49.2" android:strokeColor="#111111" android:strokeWidth="3.1" android:strokeLineCap="round" android:strokeLineJoin="round"/>
-<path android:pathData="M38,22L154,22A16,16 0 0 1 170,38L170,154A16,16 0 0 1 154,170L38,170A16,16 0 0 1 22,154L22,38A16,16 0 0 1 38,22Z" android:strokeColor="#111111" android:strokeWidth="3.1" android:strokeLineCap="round" android:strokeLineJoin="round"/>
-</group>
+<path android:pathData="M22 22H178V178H22z" android:fillColor="#111111"/>
+<path android:pathData="M15 15H165V165H15z" android:fillColor="#FF5A52" android:strokeColor="#111111" android:strokeWidth="6"/>
+<path android:pathData="M116.7 90V67.6h7.2c4.2 0 7.6 3.4 7.6 7.5 0 4.1-3.4 7.5-7.6 7.5h-7.2m7.2 0 7.4 7.4M69.6 78.8h7.3m4 11.2H69.6V67.6H80.9M48.5 90V67.6h5.1c5.4 0 9.8 4.4 9.8 9.8v2.8c0 5.4-4.4 9.8-9.8 9.8H48.5zm62.2-15c0-4-3.3-7.4-7.3-7.4h0c-4.2 0-7.5 3.4-7.5 7.4v7.5c0 4.2 3.3 7.5 7.5 7.5h0c4 0 7.3-3.3 7.3-7.5h-7.3M69.6 125.9V103.6l11.3 22.3 11.2-22.3v22.3m24.6-22.3h14.8M124 125.9V103.6M97.7 123.5c1.4 1.8 3.1 2.4 5.5 2.4h3.3c3.1 0 5.6-2.4 5.6-5.5v-.1c0-3-2.5-5.5-5.6-5.5h-3.7c-3 0-5.5-2.5-5.5-5.6h0c0-3.1 2.5-5.6 5.6-5.6h3.3c2.4 0 4.1.6 5.5 2.5M60.9 118.6H51m-2.5 7.3L56 103.6l7.4 22.3M48.5 54.1h83m-86-20.9h89a12.3 12.3 0 0 1 12.3 12.3v89a12.3 12.3 0 0 1-12.3 12.3h-89a12.3 12.3 0 0 1-12.3-12.3v-89A12.3 12.3 0 0 1 45.5 33.2z" android:strokeColor="#111111" android:strokeWidth="2.38" android:strokeLineCap="round" android:strokeLineJoin="round"/>
 </vector>

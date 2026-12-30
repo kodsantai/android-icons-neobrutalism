@@ -1,5 +1,6 @@
 """Reading Arcticons, merging it with Lawnicons, and drawing it. Run: python3 -m unittest discover tools/icons"""
 import io, re, unittest
+import svgelements as se
 import build, render
 from glyph import parse
 from style import INK, WHITE
@@ -149,6 +150,70 @@ class MergeTest(unittest.TestCase):
     def test_calendar_labels(self):
         self.assertEqual("Kash", build.calendar_label("calendar_kash_"))
         self.assertEqual("Notion", build.calendar_label("notion_calendar_"))
+
+
+class VectorTest(unittest.TestCase):
+    """The compact vector output has to draw what the plain path data drew."""
+    D = ("M96,10C48.5,10.1 10,48.6 10,96.2C10,110.6 13.7,124.8 20.6,137.4L14,178L54.6,171.4Z"
+         "M30,30L30,60L80.5,60A12,12 0 0 1 92.5,72L92.5,90Q100,100 110,90L130,95Z")
+
+    def points(self, d):
+        return [(round(s.end.x, 3), round(s.end.y, 3)) for s in se.Path(d) if getattr(s, "end", None) is not None]
+
+    def test_numbers(self):
+        self.assertEqual(["0", ".5", "-.5", "12", "3.2", "-3", "0"], [render.fmt(v) for v in (0, .5, -.5, 12, 3.2, -3, -.04)])
+        self.assertEqual("1.25", render.fmt(1.25, 2))
+        self.assertEqual("3", render.fmt(3.04, 1))
+
+    def test_compact_data_has_the_same_points(self):
+        self.assertEqual(self.points(self.D), self.points(render.compact(self.D)))
+
+    def test_compact_data_is_shorter(self):
+        self.assertLess(len(render.compact(self.D)), len(self.D) * .85)
+
+    def test_no_separator_where_the_syntax_doesnt_need_one(self):
+        self.assertEqual("M.5.5l-1 1", render.compact("M0.5,0.5L-0.5,1.5"))
+        self.assertEqual("M10 10V20h.5", render.compact("M10,10L10,20L10.5,20"))
+
+    def test_a_second_move_keeps_its_letter(self):
+        out = render.compact("M10,10L20,10M30,30L40,30")
+        self.assertEqual(self.points("M10,10L20,10M30,30L40,30"), self.points(out))
+        self.assertGreaterEqual(sum(c in "Mm" for c in out), 2, out)
+
+    def test_moves_to_nowhere_are_dropped(self):
+        self.assertEqual("M10 10H20", render.compact("M5,5M10,10L20,10M30,30"))
+
+    def test_rounding_does_not_build_up(self):
+        d = "M0,0" + "".join(f"L{i * .1:.1f},{(i % 3) * .1:.1f}" for i in range(1, 400))
+        self.assertEqual(self.points(d)[-1], self.points(render.compact(d))[-1])
+
+    def test_moved_applies_scale_and_shift(self):
+        moved = render.moved(self.D, .5, 10, 20)
+        expected = [(round(x * .5 + 10, 1), round(y * .5 + 20, 1)) for x, y in self.points(self.D)]
+        got = self.points(moved)
+        self.assertEqual(len(expected), len(got))
+        for (a, b), (c, d) in zip(expected, got):
+            self.assertAlmostEqual(a, c, delta=.06)
+            self.assertAlmostEqual(b, d, delta=.06)
+
+    def test_merging_lines_of_one_style(self):
+        mk = lambda d, **kw: render.P(d, kw.get("fill"), INK, kw.get("width", 3), "round", "round")
+        a, b = mk("M0,0L9,9"), mk("M5,5L9,0")
+        self.assertEqual(["M0,0L9,9M5,5L9,0"], [p.d for p in render.merge_strokes([a, b])])
+        self.assertEqual(2, len(render.merge_strokes([a, mk("M5,5L9,0", width=4)])))
+        self.assertEqual(2, len(render.merge_strokes([a, mk("M5,5L9,0Z", fill=INK)])))
+        self.assertEqual(2, len(render.merge_strokes([a, b], limit=10)))
+
+    def test_an_icon_has_no_group_and_few_paths(self):
+        svg = ARC % ("0 0 48 48", '<path class="c" d="M8,8H40V40H8Z"/><path class="c" d="M8,8L40,40"/>')
+        xml = render.vector_of(render.icon(svg, "yellow", INK, 4))
+        self.assertNotIn("<group", xml)
+        self.assertEqual(3, xml.count("<path"))
+        self.assertIn(xml.count("strokeLineJoin"), (1,))
+
+    def test_the_decimals_are_one_for_a_plain_drawing(self):
+        svg = ARC % ("0 0 48 48", '<circle class="c" cx="24" cy="24" r="16"/>')
+        self.assertEqual(1, render.icon(svg, "yellow", INK, 4)[1].decimals)
 
 
 class OverridesTest(unittest.TestCase):

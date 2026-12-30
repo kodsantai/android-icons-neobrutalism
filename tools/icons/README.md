@@ -2,7 +2,7 @@
 
 ```bash
 pip install -r tools/icons/requirements.txt
-python3 tools/icons/build.py              # everything, about 1 minute on 10 cores
+python3 tools/icons/build.py              # everything, about 2 minutes on 10 cores
 python3 tools/icons/build.py --only-data  # names, categories and launcher files only
 python3 tools/icons/check.py
 python3 -m unittest discover tools/icons
@@ -43,6 +43,17 @@ Change these files in `data/` instead:
 | `component_overrides.tsv` | extra components mapped to our own icons, see above |
 | `dark_tiles.txt` | apps that get a dark tile with white lines although their brand colour is not black |
 | `versions.tsv` | first version of each icon, generated, append-only |
+
+## Vector output
+
+The icons are VectorDrawables, and there are 20,000 of them, so their size is most of the APK. `render.py` writes them
+compactly: the glyph's scale and shift are baked into its points (no `<group>`), paths use relative commands, `H` and `V`
+and no separators the syntax doesn't need, and neighbouring line-only paths of one style become one path. Two checks keep
+this lossless. Paths are only merged if the icon looks the same, because an edge shared by two paths is drawn twice and
+comes out darker than the same edge drawn once. And each icon gets the fewest decimals (1 to 3) at which it differs from
+the full-precision drawing in at most 0.1% of its pixels by more than 32/255. Both compare the icon at 192 px, drawn at
+twice the size and averaged down: the rasteriser rounds edge coverage to quarters, so a change of a thousandth of a pixel
+would otherwise flip edge pixels by 64/255.
 
 Style rules, enforced by `check.py`: a square tile in one flat colour, a hard black shadow, and one thin line drawing with
 round corners, 3.2 wide in the 192 space whatever the source. The main detail of a logo is solid. The tile has the colour
