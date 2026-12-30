@@ -194,6 +194,21 @@ def released():
 
 # ---------- categories
 
+# Arcticons icons that are shapes, symbols or folders and not apps
+PICKER_PREFIXES = (("emoji_", "misc"), ("letter_", "misc"), ("number_", "misc"), ("symbol_", "misc"), ("arcticons_", "misc"),
+                   ("file_", "misc"), ("folder_", "folders"), ("drawer", "drawer"), ("currency_", "finance"))
+# tile colours by category exist for these, see style.py
+TILE_CATEGORIES = set(ORDER) - {"folders", "calendar", "drawer", "misc"}
+ALTERNATIVE = re.compile(r"(_alt(_\d+)?|_\d+)$")
+
+
+def picker_category(drawable, title):
+    for prefix, cat in PICKER_PREFIXES:
+        if drawable.startswith(prefix):
+            return cat
+    return category_of(title, drawable, "")
+
+
 def tokens(s):
     return {x for x in re.findall(r"[0-9]*[^\W\d_]+[0-9]*|[0-9]+", re.sub(r"(?<=[a-z])(?=[A-Z])", " ", s).lower())}
 
@@ -207,15 +222,17 @@ def category_of(name, drawable, package):
         if s not in GENERIC:
             toks |= tokens(s)
     hay = f"{name} {drawable} {package}".lower()
-    for r in RULES["rules"]:
-        if any(package == p or package.startswith(p + ".") for p in r.get("pkg", [])):
-            return r["id"]
-    for r in RULES["rules"]:
-        if toks & set(r.get("kw", [])):
-            return r["id"]
-    for r in RULES["rules"]:
-        if any(s in hay for s in r.get("sub", [])):
-            return r["id"]
+    # "fallback" rules are only tried when nothing above matched, so adding one can't move an icon that has a category
+    for rules in (RULES["rules"], RULES.get("fallback", [])):
+        for r in rules:
+            if any(package == p or package.startswith(p + ".") for p in r.get("pkg", [])):
+                return r["id"]
+        for r in rules:
+            if toks & set(r.get("kw", [])):
+                return r["id"]
+        for r in rules:
+            if any(s in hay for s in r.get("sub", [])):
+                return r["id"]
     return "other"
 
 
@@ -267,7 +284,7 @@ def main():
     cal_prefixes = calendar_prefixes(arc_cals, arc_svg)
     pages = {f"{p}{d}": (p, d) for p in cal_prefixes for d in range(1, 32)}
 
-    icons, jobs = {}, []                 # drawable -> (title, category, aliases, source)
+    icons, jobs, tile_inputs = {}, [], {}    # drawable -> (title, category, aliases, source)
     used = set(names)
     for d in sorted(names):
         if d in pages:
@@ -287,16 +304,26 @@ def main():
         icons[out] = (title, cat, [a for a in dict.fromkeys(parts) if a != title and a.lower() not in BLOCKED_ALIASES], src)
         tile, line = tile_for(d, ranked, packages[d], cat)
         jobs.append((out, art, tile, line, width))
+        tile_inputs[out] = (len(jobs) - 1, d, ranked, packages[d])
     mapped = len(icons)
 
-    # Arcticons icons no component points to are still offered in the picker, under "More apps"
+    # Arcticons icons no component points to are still offered in the picker. They are sorted by what their name says.
     for d in sorted(set(arc_svg) - used - set(pages) - excluded):
         out = rename(d)
         title = name_over.get(out) or d.strip("_").replace("_", " ").title()
-        cat = cat_over.get(out) or "other"
+        cat = cat_over.get(out) or picker_category(d, title)
         icons[out] = (title, cat, [], "arcticons")
-        tile, line = tile_for(d, [title], [], cat)
+        tile, line = tile_for(d, [title], [], cat if cat in TILE_CATEGORIES else "other")
         jobs.append((out, arc_svg[d], tile, line, render.UPSTREAM_WIDTH["arcticons"]))
+    # an alternative drawing of an app belongs where the app does
+    for out, (title, cat, aliases, src) in list(icons.items()):
+        base = ALTERNATIVE.sub("", out)
+        if cat == "other" and base != out and out not in cat_over and icons.get(base, ("", "other"))[1] != "other":
+            icons[out] = (title, icons[base][1], aliases, src)
+            if out in tile_inputs:                  # its tile colour may depend on the category
+                at, d, ranked, pkgs = tile_inputs[out]
+                tile, line = tile_for(d, ranked, pkgs, icons[out][1])
+                jobs[at] = (*jobs[at][:2], tile, line, jobs[at][4])
     app_icons = len(icons)
 
     def add(prefix, cat, art, colors, label):

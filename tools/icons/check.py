@@ -8,7 +8,7 @@ from style import INK, MIN_CONTRAST, MIN_CONTRAST_WHITE, WHITE, contrast, contra
 
 MIN_APP_ICONS = 18_000
 MIN_PACKAGES = 40_000
-MAX_OTHER = .35
+MAX_OTHER = .15
 MAX_PATH = 8000
 A = "{http://schemas.android.com/apk/res/android}"
 ALLOWED = {"vector", "group", "path"}
