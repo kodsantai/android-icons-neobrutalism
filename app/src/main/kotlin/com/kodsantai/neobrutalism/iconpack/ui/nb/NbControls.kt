@@ -179,7 +179,7 @@ fun NbToggle(
     ChipSurface(
         modifier.minimumInteractiveComponentSize()
             .toggleable(checked, interactions, indication = null, role = Role.Switch, onValueChange = onChange),
-        checked, interactions, onColour = NbTheme.colors.success,
+        checked, interactions, selectedColor = NbTheme.colors.success,
     ) { color ->
         NbIcon(if (checked) R.drawable.nb_ic_check else icon, color, size = 16.dp)
         ChipText(label, color)
@@ -271,13 +271,13 @@ private fun ChipSurface(
     modifier: Modifier,
     selected: Boolean,
     interactions: MutableInteractionSource,
-    onColour: Color = NbTheme.colors.primary,
+    selectedColor: Color = NbTheme.colors.primary,
     content: @Composable RowScope.(Color) -> Unit,
 ) {
     val colors = NbTheme.colors
     NbSurface(
         modifier,
-        color = if (selected) onColour else colors.surface,
+        color = if (selected) selectedColor else colors.surface,
         border = NbDimens.chipBorder,
         shadow = NbDimens.chipShadow,
         interactions = interactions,
