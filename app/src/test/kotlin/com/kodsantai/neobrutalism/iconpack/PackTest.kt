@@ -8,6 +8,10 @@ import androidx.core.graphics.get
 import com.kodsantai.neobrutalism.iconpack.core.Component
 import com.kodsantai.neobrutalism.iconpack.core.IconSource
 import com.kodsantai.neobrutalism.iconpack.core.Launchers
+import com.kodsantai.neobrutalism.iconpack.ui.icons.credit
+import com.kodsantai.neobrutalism.iconpack.ui.settings.CC_BY_SA
+import com.kodsantai.neobrutalism.iconpack.ui.settings.GPL
+import com.kodsantai.neobrutalism.iconpack.ui.settings.licenceTitle
 import java.io.InputStream
 import javax.xml.parsers.DocumentBuilderFactory
 import kotlinx.coroutines.runBlocking
@@ -34,6 +38,27 @@ class PackTest {
     @Test fun `every catalog row has a known source`() {
         assertEquals(emptyList<String>(), catalog.icons.filter { it.source == null }.map { it.drawable })
         assertEquals(IconSource.entries.toSet(), catalog.icons.mapNotNull { it.source }.toSet())
+    }
+
+    @Test fun `every source in the catalog is credited`() {
+        val sources = catalog.icons.mapNotNull { it.source }.toSet()
+        sources.filter { it != IconSource.ORIGINAL }.forEach { source ->
+            val title = source.licenceTitle()
+            assertNotNull(source.name, title)
+            assertTrue(source.name, testApp.getString(title!!).isNotBlank())
+            assertNotNull(source.name, IconSource.valueOf(source.name).credit())
+        }
+        assertEquals(null, IconSource.ORIGINAL.credit())
+        assertEquals(null, null.credit())
+    }
+
+    @Test fun `licence texts are shipped`() {
+        for (name in listOf("cc-by-sa-4.0", "gpl-3.0", "apache-2.0")) {
+            val text = testApp.openAsset("licences/$name.txt").bufferedReader().use { it.readText() }
+            assertTrue(name, text.length > 10_000)
+        }
+        assertTrue(testApp.openAsset(CC_BY_SA).bufferedReader().readLine().startsWith("Attribution-ShareAlike 4.0"))
+        assertTrue(testApp.openAsset(GPL).bufferedReader().readText().contains("GNU GENERAL PUBLIC LICENSE"))
     }
 
     @Test fun `icons draw something`() = runBlocking {

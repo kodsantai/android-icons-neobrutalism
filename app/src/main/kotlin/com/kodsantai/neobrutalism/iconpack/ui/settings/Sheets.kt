@@ -1,6 +1,7 @@
 package com.kodsantai.neobrutalism.iconpack.ui.settings
 
 import androidx.annotation.ArrayRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -34,6 +35,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
@@ -44,6 +46,7 @@ import com.kodsantai.neobrutalism.iconpack.R
 import com.kodsantai.neobrutalism.iconpack.core.Component
 import com.kodsantai.neobrutalism.iconpack.core.Launchers
 import com.kodsantai.neobrutalism.iconpack.core.MAX_REQUEST_APPS
+import com.kodsantai.neobrutalism.iconpack.core.IconSource
 import com.kodsantai.neobrutalism.iconpack.core.ManualSteps
 import com.kodsantai.neobrutalism.iconpack.data.InstalledApp
 import com.kodsantai.neobrutalism.iconpack.launcher.InstalledLauncher
@@ -262,6 +265,18 @@ fun WhatsNewSheet(app: IconPackApp, onDismiss: () -> Unit) {
     }
 }
 
+/** The licence card of each icon source, so the Licences sheet can be checked against the catalog. */
+@StringRes
+fun IconSource.licenceTitle(): Int? = when (this) {
+    IconSource.ARCTICONS -> R.string.licence_arcticons
+    IconSource.LAWNICONS -> R.string.licence_lawnicons
+    IconSource.ORIGINAL -> null     // our own artwork needs no attribution
+}
+
+const val CC_BY_SA = "licences/cc-by-sa-4.0.txt"
+const val GPL = "licences/gpl-3.0.txt"
+private const val ARCTICONS_URL = "https://github.com/Arcticons-Team/Arcticons"
+
 @Composable
 fun LicencesSheet(app: IconPackApp, onDismiss: () -> Unit) {
     NbBottomSheet(stringResource(R.string.licences), onDismiss) {
@@ -270,8 +285,10 @@ fun LicencesSheet(app: IconPackApp, onDismiss: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Body(stringResource(R.string.trademarks))
+            Licence(app, R.string.licence_arcticons, R.string.licence_arcticons_body, CC_BY_SA, ARCTICONS_URL)
             Licence(app, R.string.licence_lawnicons, R.string.licence_lawnicons_body, "licences/apache-2.0.txt")
             Licence(app, R.string.licence_simple_icons, R.string.licence_simple_icons_body, null)
+            Licence(app, R.string.licence_app, R.string.licence_app_body, GPL)
             Licence(app, R.string.licence_font_display, R.string.licence_font_display_body, "licences/bricolage-grotesque-ofl.txt")
             Licence(app, R.string.licence_font_body_text, R.string.licence_font_body_text_body, "licences/plus-jakarta-sans-ofl.txt")
             Licence(app, R.string.licence_androidx, R.string.licence_androidx_body, "licences/apache-2.0.txt")
@@ -280,11 +297,15 @@ fun LicencesSheet(app: IconPackApp, onDismiss: () -> Unit) {
 }
 
 @Composable
-private fun Licence(app: IconPackApp, title: Int, body: Int, asset: String?) {
+private fun Licence(app: IconPackApp, title: Int, body: Int, asset: String?, link: String? = null) {
     var open by rememberSaveable(title) { mutableStateOf(false) }
+    val uri = LocalUriHandler.current
     NbCard {
         NbHeading(stringResource(title))
         Body(stringResource(body), muted = true)
+        if (link != null) {
+            NbButton(stringResource(R.string.licence_arcticons_link), { uri.openUri(link) }, color = NbTheme.colors.surface)
+        }
         if (asset != null) {
             NbButton(
                 stringResource(if (open) R.string.licence_hide else R.string.licence_read), { open = !open },

@@ -1,7 +1,7 @@
 # Arcticons, vendored
 
 A pinned copy of the line icons and the app mapping from [Arcticons](https://github.com/Arcticons-Team/Arcticons).
-The generator does not read it yet.
+The generator reads it: Arcticons icons come first, Lawnicons fills the gaps (see `tools/icons/README.md`).
 
 | File | What | Licence |
 |---|---|---|
@@ -23,4 +23,4 @@ folder, so the 4 GB upstream repository is never cloned. It needs only git and t
 reproducible: the same sha always gives the same bytes. Review the diff of `appfilter.xml` and commit the result with
 the new `UPSTREAM_COMMIT`.
 
-Nothing in this folder is packaged in the app.
+Nothing in this folder is packaged in the app. The generated icons are, and the app credits Arcticons under Settings, Licences.

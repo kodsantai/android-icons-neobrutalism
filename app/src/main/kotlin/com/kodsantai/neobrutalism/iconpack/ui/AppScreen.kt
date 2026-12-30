@@ -220,6 +220,10 @@ fun AppScreen(vm: MainViewModel, onPick: ((IconEntry) -> Unit)?) {
                         { start(context.problemIntent(it, icon, vm.device.value?.componentByIcon?.get(icon.index))) }
                     },
                     use = onPick?.let { pick -> { pick(icon) } },
+                    openLicences = {
+                        vm.closePreview()
+                        sheet = Sheet.Licences
+                    },
                     dismiss = vm::closePreview,
                 ),
             )
