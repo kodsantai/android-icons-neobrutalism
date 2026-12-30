@@ -150,7 +150,7 @@ def vector_of(groups):
             if p.evenodd:
                 x += ' android:fillType="evenOdd"'
             if p.stroke:
-                x += f' android:strokeColor="{p.stroke}" android:strokeWidth="{num(p.width)}"'
+                x += f' android:strokeColor="{p.stroke}" android:strokeWidth="{fmt(p.width, 2)}"'
                 if p.cap != "butt":
                     x += f' android:strokeLineCap="{p.cap}"'
                 if p.join != "miter":
@@ -274,10 +274,38 @@ def _cut(sub, limit):
     return out + [cur]
 
 
+def moved(d, scale=1.0, dx=0.0, dy=0.0, nd=1):
+    """Absolute path data with every point scaled and shifted, as another absolute path."""
+    out = []
+    for cmd, args in _CMD.findall(_lines(d)):
+        if cmd == "Z":
+            out.append("Z")
+            continue
+        v = [float(x) for x in re.findall(r"-?\d*\.?\d+", args)]
+        n = _ARGS[cmd]
+        for k in range(0, len(v) - n + 1, n):
+            a = v[k:k + n]
+            if cmd == "A":
+                nums = [f"{a[0] * scale:.{nd}f}", f"{a[1] * scale:.{nd}f}", f"{a[2]:g}", f"{a[3]:g}", f"{a[4]:g}",
+                        f"{a[5] * scale + dx:.{nd}f}", f"{a[6] * scale + dy:.{nd}f}"]
+            else:
+                nums = [f"{c * scale + (dx if i % 2 == 0 else dy):.{nd}f}" for i, c in enumerate(a)]
+            out.append(cmd + ",".join(nums))
+    return "".join(out)
+
+
+def bake(g):
+    """The same drawing with the group's scale and shift applied to the paths, so no <group> is needed.
+
+    Points keep one decimal in the final 192 space, which is finer than the glyph space they came from."""
+    paths = [replace(p, d=moved(p.d, g.s, g.tx, g.ty), width=p.width * g.s if p.stroke else p.width) for p in g.paths]
+    return replace(g, paths=paths, tx=0, ty=0, s=1)
+
+
 def icon(svg, color, line=INK, width=UPSTREAM_WIDTH["lawnicons"]):
     g = outline(svg, width=width, line=line)
     g.paths = [q for p in g.paths for q in split_path(p)]
-    return [tile(color), g]
+    return [tile(color), bake(g)]
 
 
 def masks(colors):
