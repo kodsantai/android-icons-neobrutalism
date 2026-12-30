@@ -1,5 +1,5 @@
 """Normalises an SVG glyph to a flat list of absolute paths in a 192x192 space."""
-import math
+import math, re
 from dataclasses import dataclass
 from io import StringIO
 import cv2, numpy as np
@@ -15,6 +15,12 @@ class P:
     cap: str = "butt"
     join: str = "miter"
     evenodd: bool = False
+
+
+def _len(v, default=0.0):
+    """A CSS length such as "1.6px" or "2", as a number."""
+    m = re.match(r"\s*(-?[\d.]+(?:e-?\d+)?)", str(v or ""))
+    return float(m[1]) if m else default
 
 
 def num(v):
@@ -118,9 +124,23 @@ def _solid(i, polys, closed, owner):
                for q in others)
 
 
+def _with_viewbox(svg):
+    """Scaling into 192 space needs a viewBox. A few Arcticons files only have width and height."""
+    head = re.search(r"<svg\b[^>]*>", svg)
+    if not head or "viewBox" in head[0]:
+        return svg
+    size = [re.search(rf'\b{a}="([\d.]+)', head[0]) for a in ("width", "height")]
+    w, h = (m[1] if m else "48" for m in size)
+    tag = re.sub(r'\s(?:width|height)="[^"]*"', "", head[0])     # else the file's own size would win over ours
+    return svg[:head.start()] + tag.replace("<svg", f'<svg viewBox="0 0 {w} {h}"', 1) + svg[head.end():]
+
+
 def parse(svg):
-    """Lines with round ends and corners. Small details inside an outline become solid."""
-    doc = se.SVG.parse(StringIO(svg), reify=True, ppi=96, color="black")
+    """Lines with round ends and corners. Small details inside an outline become solid.
+
+    The glyph is scaled into 192 space whatever its viewBox, and CSS classes and transforms are resolved. An Arcticons
+    line of width 1 in its 48 box comes out 4 wide, a Lawnicons one is already 12."""
+    doc = se.SVG.parse(StringIO(_with_viewbox(svg)), reify=True, ppi=96, color="black", width=192, height=192)
     res, subs = [], []
     for e in doc.elements():
         if not isinstance(e, se.Shape) or e.values.get("visibility") == "hidden":
@@ -135,10 +155,10 @@ def parse(svg):
         if fill:
             res.append(P(_d(path), fill, evenodd=v.get("fill-rule") == "evenodd"))
         if stroke and dash and dash != "none":
-            pat = [float(x) for x in dash.replace(",", " ").split()]
+            pat = [_len(x) for x in dash.replace(",", " ").split()]
             pat = pat * 2 if len(pat) % 2 else pat
-            k = e.stroke_width / float(v.get("stroke-width", 1) or 1)
-            d = _dash(path, [x * k for x in pat], float(v.get("stroke-dashoffset", 0) or 0) * k)
+            k = e.stroke_width / (_len(v.get("stroke-width"), 1) or 1)
+            d = _dash(path, [x * k for x in pat], _len(v.get("stroke-dashoffset")) * k)
             res.append(P(d, None, stroke, float(e.stroke_width), "butt" if v.get("stroke-linecap", "butt") == "butt" else "round", "round"))
         elif stroke:
             subs += [(se.Path(x), float(e.stroke_width), id(e)) for x in path.as_subpaths()]
@@ -148,4 +168,4 @@ def parse(svg):
     for i, (path, w, _) in enumerate(subs):
         solid = _solid(i, polys, closed, owner)
         res.append(P(_d(path), "#000000" if solid else None, "#000000", w * .5 if solid else w, "round", "round"))
-    return res
+    return [p for p in res if p.d]     # a dash pattern can leave nothing to draw
