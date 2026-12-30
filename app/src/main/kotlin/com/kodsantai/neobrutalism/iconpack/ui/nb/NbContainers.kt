@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -39,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
@@ -83,12 +85,22 @@ fun NbListRow(
     grouped: Boolean = false,
     leading: (@Composable () -> Unit)? = null,
 ) {
-    val colors = NbTheme.colors
     val interactions = remember { MutableInteractionSource() }
     val click = modifier.fillMaxWidth()
         .clickable(interactions, indication = null, role = Role.Button, onClick = onClick)
     if (grouped) {
-        Box(click) { ListRowContent(title, subtitle, leading) }
+        val depth by interactions.pressDepth()
+        val focused by interactions.collectIsFocusedAsState()
+        // The ring is drawn inside the row, so the card around the group can't clip it.
+        val ring = if (focused) Modifier.border(NbDimens.focusRing, NbTheme.colors.focusRing, RectangleShape) else Modifier
+        Box(click.then(ring)) {
+            Box(
+                Modifier.graphicsLayer {
+                    translationX = 2.dp.toPx() * depth
+                    translationY = 2.dp.toPx() * depth
+                },
+            ) { ListRowContent(title, subtitle, leading) }
+        }
     } else {
         NbSurface(click, interactions = interactions) { ListRowContent(title, subtitle, leading) }
     }
@@ -98,7 +110,8 @@ fun NbListRow(
 @Composable
 fun NbListGroup(count: Int, modifier: Modifier = Modifier, row: @Composable (Int) -> Unit) {
     NbSurface(modifier.fillMaxWidth()) {
-        Column {
+        // Inside the card's border, so a row's focus ring isn't drawn under it.
+        Column(Modifier.padding(NbDimens.border)) {
             for (index in 0 until count) {
                 if (index > 0) Box(Modifier.fillMaxWidth().height(NbDimens.chipBorder).background(NbTheme.colors.outline))
                 row(index)
